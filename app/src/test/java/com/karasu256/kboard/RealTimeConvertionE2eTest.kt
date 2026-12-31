@@ -2,6 +2,7 @@ package com.karasu256.kboard
 
 import com.karasu256.kboard.data.InputCapabilities
 import com.karasu256.kboard.data.Key
+import com.karasu256.kboard.features.correction.ReadingCorrectionDriver
 import com.karasu256.kboard.features.keyboard.JapaneseKeyboard
 import com.karasu256.kboard.features.keyboard.KeyboardSession
 import com.karasu256.kboard.features.mozc.MozcDriver
@@ -31,7 +32,11 @@ class RealTimeConvertionE2eTest {
             dictionary = File(System.getProperty("mozc.dictionary")!!),
             kanaModifiers = readKanaModifiers(File(System.getProperty("mozc.table")!!).inputStream()),
         )
-        val keyboard = JapaneseKeyboard(spaceReplacement = { null }, realTime = { driver }) {
+        val keyboard = JapaneseKeyboard(
+            spaceReplacement = { null },
+            realTime = { driver },
+            correction = { ReadingCorrectionDriver() },
+        ) {
             val mozc = MozcSession(files)
             MozcDriver(mozc) to MozcSuggestionDriver(mozc)
         }

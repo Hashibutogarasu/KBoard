@@ -32,7 +32,7 @@ class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
 
     fun overlay(source: String, text: String): KeyboardResult? {
         if (source != reading) return null
-        if (suggestions.none { it.text == text } && !ReadingFidelity.holds(reading, text)) return null
+        if (keyboard.conversionCorrectionDriver?.allows(reading, text, suggestions) == false) return null
         val suggestion = Suggestion(-1, text)
         overlaid = suggestion
         shown = text
@@ -60,7 +60,10 @@ class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
         if (!live || reading.isEmpty() || keyboard.realTimeConvertionDriver == null) {
             return KeyboardResult(edit, suggestions)
         }
-        val text = suggestions.firstOrNull { it.exact && ReadingFidelity.holds(reading, it.text) }?.text ?: reading
+        val correction = keyboard.conversionCorrectionDriver
+        val text = suggestions.firstOrNull {
+            it.exact && correction?.allows(reading, it.text, emptyList()) != false
+        }?.text ?: reading
         shown = text
         return KeyboardResult(edit.copy(composing = text), suggestions, reading)
     }

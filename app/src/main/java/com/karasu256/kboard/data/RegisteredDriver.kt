@@ -8,4 +8,5 @@ data class RegisteredDriver(
     val icon: ImageVector,
     @param:StringRes val label: Int,
     @param:StringRes val description: Int? = null,
+    val converts: Boolean = true,
 )

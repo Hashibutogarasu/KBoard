@@ -7,6 +7,7 @@ import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.data.ConversionDriver
 import com.karasu256.kboard.mozc.loadKanaModifiers
 import com.karasu256.kboard.features.accounts.EmailSuggestionDriver
+import com.karasu256.kboard.features.correction.ReadingCorrectionDriver
 import com.karasu256.kboard.features.mozc.MozcDriver
 import com.karasu256.kboard.features.mozc.MozcEnglishDriver
 import com.karasu256.kboard.features.mozc.MozcEnglishSuggestionDriver
@@ -22,6 +23,11 @@ fun registeredKeyboards(context: Context): List<IKeyboard> = listOf(
         realTime = {
             if (context.appSettings.drivers.isEnabled(ConversionDriver.RealTime)) {
                 (context.applicationContext as KBoardApplication).realTimeConvertionDriver
+            } else null
+        },
+        correction = {
+            if (context.appSettings.drivers.isEnabled(ConversionDriver.Correction)) {
+                ReadingCorrectionDriver()
             } else null
         },
     ) {

@@ -124,6 +124,8 @@
     <string name="driver_registry">ドライバレジストリ</string>
     <string name="mozc_driver" translatable="false">Mozc</string>
     <string name="real_time_driver">リアルタイム変換</string>
+    <string name="correction_driver">自動変換の修正</string>
+    <string name="correction_driver_description">モデルが誤って出した候補を弾き、適切な候補を自動で選ぶようにします。</string>
     <string name="real_time_driver_description">オフラインのAIモデルを使用するため、バッテリー消費が多くなる可能性があります。</string>
     <string name="history">履歴</string>
     <string name="emoji_history">絵文字の履歴</string>

@@ -11,6 +11,7 @@ interface IKeyboard : AutoCloseable {
     val driver: KeyboardDriver?
     val suggestionDriver: SuggestionDriver?
     val realTimeConvertionDriver: RealTimeConvertionDriver? get() = null
+    val conversionCorrectionDriver: ConversionCorrectionDriver? get() = null
 
     fun open(capabilities: InputCapabilities)
     fun input(key: Key): Edit?
