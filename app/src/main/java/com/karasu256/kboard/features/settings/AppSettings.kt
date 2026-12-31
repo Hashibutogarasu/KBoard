@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.karasu256.kboard.KBoardApplication
 import com.karasu256.kboard.features.emoji.EmojiHistory
 import com.karasu256.kboard.features.storage.DataStorePreferenceRepository
+import com.karasu256.kboard.features.storage.DriverSettingsRepository
 import com.karasu256.kboard.features.storage.PreferenceRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,7 @@ internal class AppSettings(context: Context) {
     val keyboard = KeyboardSettingsRepository(preferences)
     val email = EmailSettingsRepository(preferences)
     val conversion = ConversionSettingsRepository(preferences)
-    val drivers = DriverRegistry(preferences)
+    val drivers = DriverRegistry(DriverSettingsRepository(preferences))
     val emojiHistory = EmojiHistory(
         read = { preferences.string("recent") },
         write = { preferences.setString("recent", it) },

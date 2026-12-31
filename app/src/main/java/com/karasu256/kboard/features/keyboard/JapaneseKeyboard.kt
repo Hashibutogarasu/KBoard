@@ -3,7 +3,7 @@ package com.karasu256.kboard.features.keyboard
 import com.karasu256.kboard.api.ConversionCorrectionDriver
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.KeyboardDriver
-import com.karasu256.kboard.realtime.RealTimeConvertionDriver
+import com.karasu256.kboard.realtime.IAIRealtimeDriver
 import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.InputCapabilities
@@ -12,7 +12,7 @@ import com.karasu256.kboard.data.KeyboardType
 
 class JapaneseKeyboard(
     private val spaceReplacement: () -> String?,
-    private val realTime: () -> RealTimeConvertionDriver?,
+    private val realTime: () -> IAIRealtimeDriver?,
     private val correction: () -> ConversionCorrectionDriver?,
     private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
 ) : IKeyboard {

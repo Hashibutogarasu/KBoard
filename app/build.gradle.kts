@@ -34,6 +34,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    androidResources {
+        noCompress += "bin"
+    }
     buildFeatures {
         compose = true
     }
@@ -45,10 +48,12 @@ tasks.withType<Test>().configureEach {
         ":modules:Mozc:buildHostLibrary",
         ":modules:RealTime:buildHostLibrary",
         ":modules:RealTime:downloadModel",
+        ":modules:ShuntiIME:buildHostLibrary",
+        ":modules:ShuntiIME:downloadModel",
     )
     systemProperty(
         "java.library.path",
-        listOf("modules/Mozc/build/host", "modules/RealTime/build/host")
+        listOf("modules/Mozc/build/host", "modules/RealTime/build/host", "modules/ShuntiIME/build/host")
             .joinToString(File.pathSeparator) { root.dir(it).asFile.absolutePath },
     )
     systemProperty("mozc.dictionary", root.file("modules/Mozc/src/main/assets/mozc/mozc.data").asFile.absolutePath)
@@ -58,6 +63,9 @@ tasks.withType<Test>().configureEach {
         root.file("modules/RealTime/build/generated/assets/downloadModel/realtime/ggml-model-Q5_K_M.gguf")
             .asFile.absolutePath,
     )
+    val shuntiAssets = "modules/ShuntiIME/build/generated/assets/downloadModel/shunti"
+    systemProperty("shunti.lex", root.file("$shuntiAssets/kkc_lex.bin").asFile.absolutePath)
+    systemProperty("shunti.model", root.file("$shuntiAssets/kkc_model.bin").asFile.absolutePath)
     testLogging.showStandardStreams = true
 }
 
@@ -65,6 +73,7 @@ dependencies {
     implementation(project(":modules:Mozc"))
     implementation(project(":modules:Twemoji"))
     implementation(project(":modules:RealTime"))
+    implementation(project(":modules:ShuntiIME"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)

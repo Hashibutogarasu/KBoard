@@ -20,9 +20,13 @@ fun registeredKeyboards(context: Context): List<IKeyboard> = listOf(
             if (context.appSettings.conversion.saved) null else context.getString(R.string.full_width_space)
         },
         realTime = {
-            if (context.appSettings.drivers.isEnabled(ConversionDriver.RealTime)) {
-                (context.applicationContext as KBoardApplication).realTimeConvertionDriver
-            } else null
+            val application = context.applicationContext as KBoardApplication
+            val drivers = context.appSettings.drivers
+            when {
+                drivers.isEnabled(ConversionDriver.ShuntiIME) -> application.shuntiIMEDriver
+                drivers.isEnabled(ConversionDriver.RealTime) -> application.zenzDriver
+                else -> null
+            }
         },
         correction = {
             if (context.appSettings.drivers.isEnabled(ConversionDriver.Correction)) {

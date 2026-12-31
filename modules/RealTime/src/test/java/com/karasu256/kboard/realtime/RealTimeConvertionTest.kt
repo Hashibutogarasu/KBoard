@@ -7,7 +7,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 class RealTimeConvertionTest {
-    private val driver = ZenzRealTimeConvertionDriver(
+    private val driver = ZenzAIRealtimeDriver(
         model = ZenzModel(modelFile = { File(System.getProperty("realtime.model")!!) }),
         onError = { throw it },
         debounceMillis = 0,

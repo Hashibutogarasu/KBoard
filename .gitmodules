@@ -1,3 +1,7 @@
 [submodule "modules/Zenz/src/main/cpp/llama.cpp"]
 	path = modules/RealTime/src/main/cpp/llama.cpp
 	url = https://github.com/azooKey/llama.cpp.git
+[submodule "submodules/Japanese-IME-for-HarmonyOS-next"]
+	path = submodules/Japanese-IME-for-HarmonyOS-next
+	url = https://github.com/shuntilettuce/Japanese-IME-for-HarmonyOS-next.git
+	branch = claude/harmonyos-japanese-ime-app-3OaxO
