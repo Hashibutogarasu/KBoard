@@ -1,7 +1,13 @@
-package com.karasu256.kboard.features.keyboard
+package com.karasu256.kboard.features.correction
 
-internal object ReadingFidelity {
-    fun holds(reading: String, text: String): Boolean {
+import com.karasu256.kboard.api.ConversionCorrectionDriver
+import com.karasu256.kboard.data.Suggestion
+
+internal class ReadingCorrectionDriver : ConversionCorrectionDriver {
+    override fun allows(reading: String, text: String, candidates: List<Suggestion>) =
+        candidates.any { it.text == text } || staysWithin(reading, text)
+
+    private fun staysWithin(reading: String, text: String): Boolean {
         if (text.length > reading.length) return false
         var position = 0
         return toHiragana(text).filter(::isKana).all { kana ->

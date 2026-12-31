@@ -2,6 +2,7 @@ package com.karasu256.kboard.features.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Rule
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,13 @@ internal class DriverRegistry(
             R.string.real_time_driver,
             R.string.real_time_driver_description,
         ),
+        RegisteredDriver(
+            ConversionDriver.Correction,
+            Icons.Outlined.Rule,
+            R.string.correction_driver,
+            R.string.correction_driver_description,
+            converts = false,
+        ),
     ),
 ) : SettingsRepository {
 
@@ -39,7 +47,10 @@ internal class DriverRegistry(
 
     fun isSelected(driver: ConversionDriver) = driver !in draft
 
-    fun canToggle(driver: ConversionDriver) = driver in draft || drivers.size - draft.size > minimumEnabled
+    fun canToggle(driver: ConversionDriver): Boolean {
+        val converting = drivers.filter { it.converts }.map { it.driver }
+        return driver in draft || driver !in converting || converting.count { it !in draft } > minimumEnabled
+    }
 
     fun toggle(driver: ConversionDriver) {
         if (!canToggle(driver)) return
