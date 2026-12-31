@@ -121,6 +121,8 @@
     <string name="email_address">メールアドレス</string>
     <string name="email_suggestions">メールアドレスの候補</string>
     <string name="add_account">アカウントを追加</string>
+    <string name="always_half_width_space">常に半角スペースを使用する</string>
+    <string name="full_width_space" translatable="false">\u3000</string>
     <string name="delete">削除</string>
     <string name="conversion">変換</string>
     <string name="discard">破棄</string>
