@@ -10,10 +10,15 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
@@ -32,9 +37,11 @@ import com.karasu256.kboard.features.keyboard.ExternalAction
 import com.karasu256.kboard.features.keyboard.ExternalKeyboard
 import com.karasu256.kboard.features.keyboard.registeredKeyboards
 import com.karasu256.kboard.features.settings.appSettings
+import com.karasu256.kboard.ui.components.KeyboardNotice
 import com.karasu256.kboard.ui.screens.ExternalKeyboardOverlay
 import com.karasu256.kboard.ui.screens.KeyboardScreen
 import com.karasu256.kboard.ui.theme.KBoardTheme
+import com.karasu256.kboard.ui.util.englishConversionText
 
 class KBoardService(
     private val fieldPolicy: InputFieldPolicy<EditorInfo> = DefaultInputFieldPolicy,
@@ -48,6 +55,7 @@ class KBoardService(
     private var type by mutableStateOf(KeyboardType.Japanese)
     private val keyboard get() = keyboards.first { it.type == type }
     private var returnType by mutableStateOf<KeyboardType?>(null)
+    private var conversionNotice by mutableStateOf<Boolean?>(null)
     private var connected by mutableStateOf(false)
     private var typed by mutableStateOf(false)
     private val external get() = connected || typed
@@ -59,6 +67,10 @@ class KBoardService(
             history = EmojiHistory(
                 read = { preferences.getString("recent", null) },
                 write = { preferences.edit().putString("recent", it).apply() },
+            ),
+            symbolHistory = EmojiHistory(
+                read = { preferences.getString("recent_symbols", null) },
+                write = { preferences.edit().putString("recent_symbols", it).apply() },
             ),
         )
     }
@@ -77,28 +89,43 @@ class KBoardService(
 
     override fun onCreateInputView(): View = ComposeView(this).apply {
         setContent {
-            key(io.generation) {
-                KBoardTheme {
-                    if (external) {
-                        val japanese = type == KeyboardType.Japanese && io.converting
-                        ExternalKeyboardOverlay(
-                            stringResource(if (japanese) R.string.kana_label else R.string.latin_mode_label)
-                        )
-                    } else {
-                        KeyboardScreen(
-                            type = type,
-                            onChangeLayout = ::switchToNextKeyboard,
-                            onNumbers = ::openNumbers,
-                            onReturn = if (returnType != null) ::returnFromNumbers else null,
-                            conversion = io.converting && appSettings.keyboard.saved,
-                            onToggleConversion = ::toggleConversion,
-                            composing = io.composing,
-                            suggestions = io.suggestions,
-                            recent = io.recent,
-                            onKey = io::input,
-                            onSelect = io::select,
-                        )
+            Box(
+                Modifier.pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.changes.any { it.changedToDownIgnoreConsumed() }) conversionNotice = null
+                        }
                     }
+                }
+            ) {
+                key(io.generation) {
+                    KBoardTheme {
+                        if (external) {
+                            val japanese = type == KeyboardType.Japanese && io.converting
+                            ExternalKeyboardOverlay(
+                                stringResource(if (japanese) R.string.kana_label else R.string.latin_mode_label)
+                            )
+                        } else {
+                            KeyboardScreen(
+                                type = type,
+                                onChangeLayout = ::switchToNextKeyboard,
+                                onNumbers = ::openNumbers,
+                                onReturn = if (returnType != null) ::returnFromNumbers else null,
+                                conversion = io.converting && appSettings.keyboard.saved,
+                                onToggleConversion = ::toggleConversion,
+                                composing = io.composing,
+                                suggestions = io.suggestions,
+                                recent = io.recent,
+                                recentSymbols = io.recentSymbols,
+                                onKey = io::input,
+                                onSelect = io::select,
+                            )
+                        }
+                    }
+                }
+                KBoardTheme {
+                    KeyboardNotice(conversionNotice?.let { englishConversionText(it) }) { conversionNotice = null }
                 }
             }
         }
@@ -123,6 +150,7 @@ class KBoardService(
 
     override fun onViewClicked(focusChanged: Boolean) {
         super.onViewClicked(focusChanged)
+        conversionNotice = null
         if (!typed) return
         typed = false
         updateKeyboardMode()
@@ -157,6 +185,7 @@ class KBoardService(
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        conversionNotice = null
         val editing = currentInputStarted && currentInputEditorInfo?.inputType != InputType.TYPE_NULL
         if (!editing || !ExternalKeyboard.isHardwareKey(event)) {
             if (external && keyCode == KeyEvent.KEYCODE_BACK) return false
@@ -218,6 +247,7 @@ class KBoardService(
         val settings = appSettings.keyboard
         settings.draft = !settings.saved
         settings.save()
+        conversionNotice = settings.saved
         io.switchTo(keyboard)
     }
 
@@ -239,6 +269,7 @@ class KBoardService(
 
     override fun onFinishInputView(finishingInput: Boolean) {
         io.finish()
+        conversionNotice = null
         returnType?.let {
             type = it
             returnType = null

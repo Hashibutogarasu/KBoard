@@ -68,6 +68,25 @@
         <item>記号</item>
         <item>旗</item>
     </string-array>
+    <string-array name="symbol_categories">
+        <item>最近使った記号</item>
+        <item>数字</item>
+        <item>括弧</item>
+        <item>矢印</item>
+        <item>演算</item>
+        <item>ギリシャ文字など</item>
+        <item>図形</item>
+        <item>その他</item>
+    </string-array>
+    <string-array name="symbol_sets" translatable="false">
+        <item>0 1 2 3 4 5 6 7 8 9 ½ ⅓ ⅔ ¼ ¾ ⅛ ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑰ ⑱ ⑲ ⑳ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ Ⅺ Ⅻ</item>
+        <item>( ) [ ] { } &lt; &gt; （ ） 「 」 『 』 【 】 〔 〕 《 》 〈 〉 ［ ］ ｛ ｝ “ ” ‘ ’ « » ‹ ›</item>
+        <item>← → ↑ ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇒ ⇑ ⇓ ⇔ ⇕ ↩ ↪ ⤴ ⤵ ⇄ ⇅ ↻ ↺ ➔ ➜ ➡</item>
+        <item>+ − × ÷ = ≠ ≒ ≈ ≡ &lt; &gt; ≤ ≥ ≦ ≧ ± ∓ % ‰ ° ∞ √ ∑ ∏ ∫ ∮ ∂ ∇ ∈ ∉ ∋ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∧ ∨ ¬ ∀ ∃ ∴ ∵ ∝ ∠ ⊥ ∥</item>
+        <item>Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я</item>
+        <item>● ○ ◎ ◯ ■ □ ▲ △ ▼ ▽ ▷ ◁ ◆ ◇ ★ ☆ ♤ ♧ ♡ ♢</item>
+        <item>※ 〒 々 〆 〜 … ‥ • · § ¶ † ‡ © ® ™ ✓ ✔ ✗ ✘ ¥ $ € £ ¢ ₩ № ℃ ℉ &amp; @ # * ♂ ♀ ♪ ♫ ♭ ♯</item>
+    </string-array>
     <string name="modify_kana">小゛゜</string>
     <string name="convert">変換</string>
     <string name="clipboard">クリップボード</string>
@@ -93,8 +112,9 @@
     <string name="reset">リセット</string>
     <string name="cancel">キャンセル</string>
     <string name="save">保存</string>
-    <string name="conversion_on">変換オン</string>
-    <string name="conversion_off">変換オフ</string>
+    <string name="on">オン</string>
+    <string name="off">オフ</string>
+    <string name="english_conversion_state">英字変換：%1$s</string>
     <string name="email_address">メールアドレス</string>
     <string name="conversion">変換</string>
     <string name="discard">破棄</string>

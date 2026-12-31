@@ -22,7 +22,7 @@ internal class MozcEnglishDriver(
                 session.submit()
                 return Edit(session.committed + " ", "")
             }
-            is Key.Emoji, Key.Enter, Key.Left, Key.Right -> session.submit()
+            is Key.Emoji, is Key.Symbol, Key.Enter, Key.Left, Key.Right -> session.submit()
             else -> return null
         }
         return Edit(session.committed, session.composing)

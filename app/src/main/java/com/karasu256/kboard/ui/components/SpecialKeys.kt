@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.data.Key as DriverKey
 import com.karasu256.kboard.ui.theme.KBoardTheme
+import com.karasu256.kboard.ui.util.englishConversionText
 
 internal enum class ShiftState { Off, Once, Locked }
 
@@ -40,7 +41,7 @@ internal fun RowScope.ShiftKey(
     onClick: () -> Unit,
 ) {
     val colors = KBoardTheme.colors
-    val description = stringResource(if (conversion) R.string.conversion_on else R.string.conversion_off)
+    val description = englishConversionText(conversion)
     KeyboardKey(
         accent = true,
         weight = weight,
