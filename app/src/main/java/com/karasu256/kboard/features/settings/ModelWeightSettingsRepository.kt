@@ -30,6 +30,10 @@ internal class ModelWeightSettingsRepository(
         draft = draft.weighted(id, weight.coerceIn(range))
     }
 
+    fun setShared(shared: Boolean) {
+        draft = draft.copy(shared = shared)
+    }
+
     fun remove(id: Int) {
         draft = draft.removed(id)
     }
