@@ -1,6 +1,7 @@
 package com.karasu256.kboard.api
 
 import com.karasu256.kboard.data.Edit
+import com.karasu256.kboard.data.InputCapabilities
 import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.data.KeyboardType
 
@@ -9,7 +10,7 @@ interface IKeyboard : AutoCloseable {
     val driver: KeyboardDriver?
     val suggestionDriver: SuggestionDriver?
 
-    fun open(allowConversion: Boolean)
+    fun open(capabilities: InputCapabilities)
     fun input(key: Key): Edit?
     fun previousWord(beforeCursor: String): String? = driver?.previousWord(beforeCursor)
     fun output(edit: Edit, commit: (String) -> Unit, compose: (String) -> Unit)

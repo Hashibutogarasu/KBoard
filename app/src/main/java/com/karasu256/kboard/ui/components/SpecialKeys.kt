@@ -1,7 +1,12 @@
 package com.karasu256.kboard.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
@@ -12,9 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.R
@@ -24,8 +32,15 @@ import com.karasu256.kboard.ui.theme.KBoardTheme
 internal enum class ShiftState { Off, Once, Locked }
 
 @Composable
-internal fun RowScope.ShiftKey(state: ShiftState, weight: Float, onClick: () -> Unit) {
+internal fun RowScope.ShiftKey(
+    state: ShiftState,
+    weight: Float,
+    conversion: Boolean,
+    onToggleConversion: () -> Unit,
+    onClick: () -> Unit,
+) {
     val colors = KBoardTheme.colors
+    val description = stringResource(if (conversion) R.string.conversion_on else R.string.conversion_off)
     KeyboardKey(
         accent = true,
         weight = weight,
@@ -35,7 +50,20 @@ internal fun RowScope.ShiftKey(state: ShiftState, weight: Float, onClick: () -> 
             ShiftState.Locked -> colors.highlight
         },
         onRelease = onClick,
+        onLongPress = onToggleConversion,
     ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+            Box(
+                Modifier.padding(5.dp).size(5.dp).semantics { stateDescription = description }.background(
+                    when {
+                        !conversion -> colors.mutedContent
+                        state == ShiftState.Locked -> colors.highlightContent
+                        else -> colors.highlight
+                    },
+                    CircleShape,
+                )
+            )
+        }
         Icon(
             painterResource(R.drawable.ic_shift),
             stringResource(R.string.shift),

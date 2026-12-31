@@ -24,6 +24,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ internal data class SettingsItem(
     @param:StringRes val label: Int,
     val onClick: () -> Unit,
     val iconTint: Color? = null,
+    val checked: Boolean? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -148,6 +150,9 @@ internal fun SettingsSection(items: List<SettingsItem>) {
                                 null,
                                 tint = item.iconTint ?: LocalContentColor.current
                             )
+                        },
+                        trailingContent = item.checked?.let { checked ->
+                            { Switch(checked = checked, onCheckedChange = { item.onClick() }) }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     )

@@ -6,11 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.karasu256.kboard.data.ThemeSettings
 
-internal class ThemeSettingsRepository(private val preferences: SharedPreferences) : SettingsRepository {
+internal class ThemeSettingsRepository(
+    private val preferences: SharedPreferences,
+    private val primaryKey: String = "primary",
+    private val secondaryKey: String = "secondary",
+) : SettingsRepository {
     var saved by mutableStateOf(
         ThemeSettings(
-            primary = preferences.color(PRIMARY),
-            secondary = preferences.color(SECONDARY),
+            primary = preferences.color(primaryKey),
+            secondary = preferences.color(secondaryKey),
         )
     )
         private set
@@ -20,8 +24,8 @@ internal class ThemeSettingsRepository(private val preferences: SharedPreference
 
     override fun save() {
         val editor = preferences.edit()
-        editor.putColor(PRIMARY, draft.primary)
-        editor.putColor(SECONDARY, draft.secondary)
+        editor.putColor(primaryKey, draft.primary)
+        editor.putColor(secondaryKey, draft.secondary)
         editor.apply()
         saved = draft
     }
@@ -39,10 +43,5 @@ internal class ThemeSettingsRepository(private val preferences: SharedPreference
 
     private fun SharedPreferences.Editor.putColor(key: String, color: Int?) {
         if (color == null) remove(key) else putInt(key, color)
-    }
-
-    private companion object {
-        const val PRIMARY = "primary"
-        const val SECONDARY = "secondary"
     }
 }

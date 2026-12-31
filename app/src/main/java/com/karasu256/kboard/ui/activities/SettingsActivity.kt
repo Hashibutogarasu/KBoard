@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ class SettingsActivity : BaseActivity() {
                 SettingsItem(Icons.Outlined.Language, R.string.language, ::openLanguageSettings),
             ),
             listOf(
+                SettingsItem(Icons.Outlined.Spellcheck, R.string.conversion, { open(ConversionSettingsActivity::class.java) }),
                 SettingsItem(Icons.Outlined.Palette, R.string.theme, { open(ThemeSettingsActivity::class.java) }),
             ),
             listOf(

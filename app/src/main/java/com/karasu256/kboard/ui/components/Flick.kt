@@ -41,6 +41,7 @@ internal fun Modifier.trackFlick(
     hasGuide: Boolean,
     backspace: Boolean,
     hold: Boolean,
+    onHold: () -> Unit,
     onRelease: (FlickDirection) -> Unit,
     onChange: (FlickDirection?) -> Unit,
 ) = pointerInput(hasGuide, backspace, hold) {
@@ -62,7 +63,7 @@ internal fun Modifier.trackFlick(
                 }
                 if (event == null) {
                     held = true
-                    onRelease(FlickDirection.Center)
+                    onHold()
                     deadline = if (backspace) SystemClock.uptimeMillis() + 65L else null
                     continue
                 }
