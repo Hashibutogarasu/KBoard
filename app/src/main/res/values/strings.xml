@@ -123,7 +123,7 @@
     <string name="add_account">アカウントを追加</string>
     <string name="driver_registry">ドライバレジストリ</string>
     <string name="mozc_driver" translatable="false">Mozc</string>
-    <string name="real_time_driver">リアルタイム変換</string>
+    <string name="zenz_driver" translatable="false">Zenz</string>
     <string name="shunti_ime_driver" translatable="false">shunti IME</string>
     <string name="correction_driver">自動変換の修正</string>
     <string name="correction_driver_description">モデルが誤って出した候補を弾き、適切な候補を自動で選ぶようにします。</string>
@@ -133,6 +133,7 @@
     <string name="ai_conversion">AI変換</string>
     <string name="weight_settings">重み設定</string>
     <string name="weights_empty">重みを設定した単語がありません</string>
+    <string name="share_weights">全てのモデルで同じ重みを使用する</string>
     <string name="model">モデル</string>
     <string name="reading">読み</string>
     <string name="weight">重み</string>

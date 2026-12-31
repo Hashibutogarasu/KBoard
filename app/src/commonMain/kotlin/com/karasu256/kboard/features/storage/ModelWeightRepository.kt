@@ -7,11 +7,16 @@ import com.karasu256.kboard.data.WordWeight
 class ModelWeightRepository(
     private val preferences: PreferenceRepository,
     private val key: String = "model_weights",
+    private val sharedEntry: String = "shared",
 ) {
-    fun load() = ModelWeights(preferences.strings(key).orEmpty().mapNotNull(::decode).sortedBy { it.id })
+    fun load(): ModelWeights {
+        val entries = preferences.strings(key).orEmpty()
+        return ModelWeights(entries.mapNotNull(::decode).sortedBy { it.id }, shared = sharedEntry in entries)
+    }
 
     fun save(weights: ModelWeights) {
-        preferences.setStrings(key, weights.words.map(::encode).toSet())
+        val flags = if (weights.shared) setOf(sharedEntry) else emptySet()
+        preferences.setStrings(key, weights.words.map(::encode).toSet() + flags)
     }
 
     private fun encode(word: WordWeight) = listOf(

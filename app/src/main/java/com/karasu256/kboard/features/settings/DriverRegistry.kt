@@ -35,7 +35,7 @@ internal class DriverRegistry(
             ConversionDriver.RealTime,
             ZenzDriver::class.java,
             Icons.Outlined.AutoAwesome,
-            R.string.real_time_driver,
+            R.string.zenz_driver,
             R.string.real_time_driver_description,
         ),
         RegisteredDriver(
@@ -64,6 +64,7 @@ internal class DriverRegistry(
     private val cores = grouped[CandidateCoreDriver::class.java].orEmpty().map { it.driver }
     private val defaults = DriverSettings(drivers.associate { it.driver to it.enabledByDefault })
     val categories = grouped.values.toList()
+    val models = grouped[IAIRealtimeDriver::class.java].orEmpty()
 
     private var saved by mutableStateOf(restore(repository.load()))
     private var draft by mutableStateOf(saved)
