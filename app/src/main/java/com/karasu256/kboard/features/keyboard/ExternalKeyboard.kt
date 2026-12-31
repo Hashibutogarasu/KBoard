@@ -32,8 +32,7 @@ internal object ExternalKeyboard {
     )
 
     fun isConnected(configuration: Configuration) =
-        configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
-            configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
+        configuration.keyboard == Configuration.KEYBOARD_QWERTY && configuration.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
 
     fun isHardwareKey(event: KeyEvent): Boolean {
         val softFlags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_VIRTUAL_HARD_KEY
@@ -63,8 +62,10 @@ internal object ExternalKeyboard {
 
     private fun switching(event: KeyEvent): ExternalAction? = when (event.keyCode) {
         KeyEvent.KEYCODE_ZENKAKU_HANKAKU, KeyEvent.KEYCODE_LANGUAGE_SWITCH -> ExternalAction.Toggle
-        KeyEvent.KEYCODE_HENKAN, KeyEvent.KEYCODE_KATAKANA_HIRAGANA, KeyEvent.KEYCODE_KANA ->
-            ExternalAction.Select(KeyboardType.Japanese)
+        KeyEvent.KEYCODE_HENKAN, KeyEvent.KEYCODE_KATAKANA_HIRAGANA, KeyEvent.KEYCODE_KANA -> ExternalAction.Select(
+            KeyboardType.Japanese
+        )
+
         KeyEvent.KEYCODE_MUHENKAN, KeyEvent.KEYCODE_EISU -> ExternalAction.Select(KeyboardType.UsQwerty)
         KeyEvent.KEYCODE_SPACE -> ExternalAction.Toggle.takeIf { event.isCtrlPressed || event.isMetaPressed }
         KeyEvent.KEYCODE_GRAVE -> ExternalAction.Toggle.takeIf { event.isAltPressed }

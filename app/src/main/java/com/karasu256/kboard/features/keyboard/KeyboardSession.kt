@@ -3,8 +3,8 @@ package com.karasu256.kboard.features.keyboard
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.Key
-import com.karasu256.kboard.data.Suggestion
 import com.karasu256.kboard.data.KeyboardResult
+import com.karasu256.kboard.data.Suggestion
 
 class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
     private var suggestions = emptyList<Suggestion>()

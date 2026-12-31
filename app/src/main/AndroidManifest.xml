@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
-
     <application
         android:name=".KBoardApplication"
         android:allowBackup="true"
@@ -24,6 +22,10 @@
         </activity>
         <activity
             android:name=".ui.activities.ConversionSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+        <activity
+            android:name=".ui.activities.EmailSettingsActivity"
             android:exported="false"
             android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
         <activity

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.karasu256.kboard.R
 import com.karasu256.kboard.services.KBoardService
 import com.karasu256.kboard.ui.screens.SettingsItem
@@ -26,17 +27,23 @@ class SettingsActivity : BaseActivity() {
     override fun Content() {
         val sections = listOf(
             listOf(
-                SettingsItem(Icons.Outlined.Keyboard, R.string.enable_keyboard, ::openInputMethodSettings),
-                SettingsItem(Icons.Outlined.SwapHoriz, R.string.switch_keyboard, ::showInputMethodPicker),
-                SettingsItem(Icons.Outlined.Language, R.string.language, ::openLanguageSettings),
+                SettingsItem(Icons.Outlined.Keyboard, stringResource(R.string.enable_keyboard), ::openInputMethodSettings),
+                SettingsItem(Icons.Outlined.SwapHoriz, stringResource(R.string.switch_keyboard), ::showInputMethodPicker),
+                SettingsItem(Icons.Outlined.Language, stringResource(R.string.language), ::openLanguageSettings),
             ),
             listOf(
-                SettingsItem(Icons.Outlined.Spellcheck, R.string.conversion, { open(ConversionSettingsActivity::class.java) }),
-                SettingsItem(Icons.Outlined.Palette, R.string.theme, { open(ThemeSettingsActivity::class.java) }),
+                SettingsItem(Icons.Outlined.Spellcheck, stringResource(R.string.conversion), {
+                    open(ConversionSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.Palette, stringResource(R.string.theme), {
+                    open(ThemeSettingsActivity::class.java)
+                }),
             ),
             listOf(
-                SettingsItem(Icons.Outlined.Tune, R.string.advanced_settings, { open(AdvancedSettingsActivity::class.java) }),
-                SettingsItem(Icons.Outlined.Info, R.string.app_info, ::openAppInfo),
+                SettingsItem(Icons.Outlined.Tune, stringResource(R.string.advanced_settings), {
+                    open(AdvancedSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.Info, stringResource(R.string.app_info), ::openAppInfo),
             ),
         )
         SettingsScreen(R.string.app_name) {

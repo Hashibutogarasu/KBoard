@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.karasu256.kboard.R
 import com.karasu256.kboard.features.settings.appSettings
 import com.karasu256.kboard.ui.components.ConfirmDialog
@@ -19,7 +20,9 @@ internal fun AdvancedSettingsScreen(onBack: () -> Unit) {
     SettingsScreen(R.string.advanced_settings, onBack) {
         item {
             SettingsSection(
-                listOf(SettingsItem(Icons.Outlined.RestartAlt, R.string.reset_settings, { confirming = true }))
+                listOf(
+                    SettingsItem(Icons.Outlined.RestartAlt, stringResource(R.string.reset_settings), { confirming = true })
+                )
             )
         }
     }

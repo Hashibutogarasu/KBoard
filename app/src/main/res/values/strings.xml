@@ -119,6 +119,9 @@
     <string name="off">オフ</string>
     <string name="english_conversion_state">英字変換：%1$s</string>
     <string name="email_address">メールアドレス</string>
+    <string name="email_suggestions">メールアドレスの候補</string>
+    <string name="add_account">アカウントを追加</string>
+    <string name="delete">削除</string>
     <string name="conversion">変換</string>
     <string name="discard">破棄</string>
     <string name="discard_changes">まだ保存されてない変更があります</string>

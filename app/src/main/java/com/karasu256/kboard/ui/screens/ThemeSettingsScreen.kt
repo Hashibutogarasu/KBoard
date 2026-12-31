@@ -42,13 +42,13 @@ internal fun ThemeSettingsScreen(onBack: () -> Unit) {
                 listOf(
                     SettingsItem(
                         Icons.Rounded.Circle,
-                        R.string.primary_color,
+                        stringResource(R.string.primary_color),
                         onClick = { editing = ThemeColor.Primary },
                         iconTint = primary,
                     ),
                     SettingsItem(
                         Icons.Rounded.Circle,
-                        R.string.secondary_color,
+                        stringResource(R.string.secondary_color),
                         onClick = { editing = ThemeColor.Secondary },
                         iconTint = secondary,
                     ),
