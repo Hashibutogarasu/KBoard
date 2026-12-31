@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.data.Key as DriverKey
+import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.data.RecentEmoji
 import com.karasu256.kboard.data.Suggestion
 import com.karasu256.kboard.features.emoji.EmojiCatalog
@@ -40,14 +41,13 @@ private enum class Page { Keys, Emoji, Search }
 
 @Composable
 internal fun KeyboardScreen(
-    usQwerty: Boolean,
+    type: KeyboardType,
     composing: Boolean = false,
     suggestions: List<Suggestion> = emptyList(),
     recent: RecentEmoji = RecentEmoji(),
     onKey: (DriverKey) -> Unit = {},
     onSelect: (Suggestion) -> Unit = {},
     onChangeLayout: () -> Unit = {},
-    onSwitch: () -> Unit = {},
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -84,7 +84,12 @@ internal fun KeyboardScreen(
                     onBack = {
                         if (query.isEmpty()) page = Page.Keys else query = ""
                     },
-                    keyboardLabel = stringResource(if (usQwerty) R.string.english else R.string.kana_keyboard),
+                    keyboardLabel = stringResource(
+                        when (type) {
+                            KeyboardType.Japanese -> R.string.kana_keyboard
+                            KeyboardType.UsQwerty -> R.string.english
+                        }
+                    ),
                     onKeyboard = {
                         query = ""
                         page = Page.Keys
@@ -111,17 +116,15 @@ internal fun KeyboardScreen(
                     onEmoji = openEmoji,
                     searching = searching,
                 )
-                if (usQwerty) {
-                    UsQwertyScreen(onChangeLayout)
-                } else {
-                    JapaneseKeyboardScreen(
+                when (type) {
+                    KeyboardType.Japanese -> JapaneseKeyboardScreen(
                         composing = composing,
                         searching = searching,
                         input = input,
                         openEmoji = openEmoji,
                         onChangeLayout = onChangeLayout,
-                        onSwitch = onSwitch,
                     )
+                    KeyboardType.UsQwerty -> UsQwertyScreen(onChangeLayout)
                 }
             }
         }
@@ -132,12 +135,12 @@ internal fun KeyboardScreen(
 @Preview(widthDp = 411, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
 private fun KeyboardPreview() {
-    KBoardTheme { KeyboardScreen(usQwerty = false) }
+    KBoardTheme { KeyboardScreen(KeyboardType.Japanese) }
 }
 
 @Preview(widthDp = 411, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(widthDp = 411, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
 private fun UsQwertyPreview() {
-    KBoardTheme { KeyboardScreen(usQwerty = true) }
+    KBoardTheme { KeyboardScreen(KeyboardType.UsQwerty) }
 }

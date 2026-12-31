@@ -26,6 +26,6 @@ class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
 
     override fun close() {
         suggestions = emptyList()
-        keyboard.driver?.close()
+        keyboard.close()
     }
 }

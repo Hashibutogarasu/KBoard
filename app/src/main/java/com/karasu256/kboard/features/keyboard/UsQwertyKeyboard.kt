@@ -5,11 +5,15 @@ import com.karasu256.kboard.api.KeyboardDriver
 import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.Key
+import com.karasu256.kboard.data.KeyboardType
 
-object UsQwertyKeyboard : IKeyboard {
+class UsQwertyKeyboard : IKeyboard {
+    override val type = KeyboardType.UsQwerty
     override val driver: KeyboardDriver? = null
     override val suggestionDriver: SuggestionDriver? = null
 
+    override fun open(allowConversion: Boolean) = Unit
     override fun input(key: Key): Edit? = null
     override fun output(edit: Edit, commit: (String) -> Unit, compose: (String) -> Unit) = Unit
+    override fun close() = Unit
 }

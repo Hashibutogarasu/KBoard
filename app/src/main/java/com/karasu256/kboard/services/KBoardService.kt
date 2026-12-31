@@ -1,8 +1,7 @@
-package com.karasu256.kboard.features.ime
+package com.karasu256.kboard.services
 
-import android.content.ComponentName
+import android.content.Context
 import android.inputmethodservice.InputMethodService
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -27,19 +26,20 @@ import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.InputFieldPolicy
 import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.data.KeyboardResult
+import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.data.RecentEmoji
 import com.karasu256.kboard.data.Suggestion
 import com.karasu256.kboard.features.emoji.EmojiHistory
-import com.karasu256.kboard.features.keyboard.JapaneseKeyboard
+import com.karasu256.kboard.features.ime.DefaultInputFieldPolicy
 import com.karasu256.kboard.features.keyboard.KeyboardSession
-import com.karasu256.kboard.features.keyboard.UsQwertyKeyboard
+import com.karasu256.kboard.features.keyboard.registeredKeyboards
 import com.karasu256.kboard.ui.screens.KeyboardScreen
 import com.karasu256.kboard.ui.theme.KBoardTheme
-import java.util.Locale
 import java.util.concurrent.Executors
 
-abstract class KeyboardInputService(
-    private val fieldPolicy: InputFieldPolicy<EditorInfo>,
+class KBoardService(
+    private val fieldPolicy: InputFieldPolicy<EditorInfo> = DefaultInputFieldPolicy,
+    private val keyboardProvider: (Context) -> List<IKeyboard> = ::registeredKeyboards,
 ) : InputMethodService(), SavedStateRegistryOwner {
     private val stateController = SavedStateRegistryController.create(this)
     override val savedStateRegistry get() = stateController.savedStateRegistry
@@ -48,7 +48,9 @@ abstract class KeyboardInputService(
     private val main = Handler(Looper.getMainLooper())
     private val inputMethods by lazy { getSystemService(InputMethodManager::class.java) }
     private var session: KeyboardSession? = null
-    private var keyboard by mutableStateOf<IKeyboard>(JapaneseKeyboard())
+    private val keyboards by lazy { keyboardProvider(applicationContext) }
+    private var type by mutableStateOf(KeyboardType.Japanese)
+    private val keyboard get() = keyboards.first { it.type == type }
     private var allowConversion = false
     private var generation by mutableStateOf(0)
     private var allowHistory = false
@@ -67,10 +69,11 @@ abstract class KeyboardInputService(
     override fun onCreate() {
         super.onCreate()
         stateController.performRestore(null)
+        typeOf(inputMethods.currentInputMethodSubtype)?.let { type = it }
         lifecycle.currentState = Lifecycle.State.CREATED
         window.window?.decorView?.apply {
-            setViewTreeLifecycleOwner(this@KeyboardInputService)
-            setViewTreeSavedStateRegistryOwner(this@KeyboardInputService)
+            setViewTreeLifecycleOwner(this@KBoardService)
+            setViewTreeSavedStateRegistryOwner(this@KBoardService)
         }
     }
 
@@ -79,14 +82,13 @@ abstract class KeyboardInputService(
             key(generation) {
                 KBoardTheme {
                     KeyboardScreen(
-                        usQwerty = keyboard === UsQwertyKeyboard,
-                        onChangeLayout = ::changeLayout,
+                        type = type,
+                        onChangeLayout = ::switchToNextKeyboard,
                         composing = composing,
                         suggestions = suggestions,
                         recent = recent,
                         onKey = { key -> dispatch(key) { it.input(key) } },
                         onSelect = { candidate -> dispatch(null) { it.select(candidate) } },
-                        onSwitch = { inputMethods.showInputMethodPicker() },
                     )
                 }
             }
@@ -99,58 +101,46 @@ abstract class KeyboardInputService(
         allowConversion = capabilities.allowConversion
         allowHistory = capabilities.allowHistory
         recent = if (allowHistory) history.recent else RecentEmoji()
-        startKeyboard(keyboardFor(inputMethods.currentInputMethodSubtype))
+        startKeyboard()
     }
 
-    private fun keyboardFor(subtype: InputMethodSubtype?): IKeyboard =
-        if (subtype?.languageTag == Locale.US.toLanguageTag()) UsQwertyKeyboard else JapaneseKeyboard()
+    private fun typeOf(subtype: InputMethodSubtype?): KeyboardType? =
+        keyboards.firstOrNull { it.type.languageTag == subtype?.languageTag }?.type
 
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype?) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
+        typeOf(newSubtype)?.let(::switchKeyboard)
+    }
+
+    private fun switchToNextKeyboard() {
+        val next = (keyboards.indexOf(keyboard) + 1) % keyboards.size
+        switchKeyboard(keyboards[next].type)
+    }
+
+    private fun switchKeyboard(next: KeyboardType) {
+        type = next
         if (!isInputViewShown) return
         currentInputConnection?.finishComposingText()
-        startKeyboard(keyboardFor(newSubtype))
+        startKeyboard()
     }
 
-    @Suppress("DEPRECATION")
-    private fun changeLayout() {
-        val component = ComponentName(this, javaClass)
-        val method = inputMethods.enabledInputMethodList.firstOrNull { it.component == component } ?: return
-        val target = if (keyboard === UsQwertyKeyboard) Locale.JAPAN else Locale.US
-        val subtype = (0 until method.subtypeCount).asSequence()
-            .map(method::getSubtypeAt)
-            .firstOrNull { it.languageTag == target.toLanguageTag() } ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            switchInputMethod(method.id, subtype)
-        } else {
-            val token = window.window?.attributes?.token ?: return
-            inputMethods.setInputMethodAndSubtype(token, method.id, subtype)
-        }
-    }
-
-    protected abstract fun connectJapanese(keyboard: JapaneseKeyboard)
-
-    private fun startKeyboard(next: IKeyboard) {
+    private fun startKeyboard() {
         resetSession()
-        keyboard = next
-        if (next === UsQwertyKeyboard) return
+        val next = keyboard
         val convert = allowConversion
         worker.execute {
-            if (convert && next is JapaneseKeyboard) {
-                try {
-                    connectJapanese(next)
-                } catch (error: LinkageError) {
-                    Log.w("KBoard", "Mozc unavailable on this device", error)
-                } catch (error: Exception) {
-                    Log.w("KBoard", "Could not start Mozc", error)
-                }
+            try {
+                next.open(convert)
+            } catch (error: LinkageError) {
+                Log.w("KBoard", "Keyboard driver unavailable on this device", error)
+            } catch (error: Exception) {
+                Log.w("KBoard", "Could not open the keyboard", error)
             }
             session = KeyboardSession(next)
         }
     }
 
     private fun dispatch(fallback: Key?, operation: (KeyboardSession) -> KeyboardResult?) {
-        if (keyboard === UsQwertyKeyboard) return
         val target = generation
         val connection = currentInputConnection ?: return
         worker.execute {
@@ -180,7 +170,7 @@ abstract class KeyboardInputService(
                     if (result != null) {
                         val edit = result.edit
                         if (edit.replaces.isNotEmpty() && !connection.deleteMatchingSuffix(edit.replaces)) {
-                            startKeyboard(JapaneseKeyboard())
+                            startKeyboard()
                             return@post
                         }
                         keyboard.output(

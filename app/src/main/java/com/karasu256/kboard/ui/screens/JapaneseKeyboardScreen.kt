@@ -14,7 +14,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowRight
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material3.Icon
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.data.Key as DriverKey
 import com.karasu256.kboard.ui.components.KeyboardKey
+import com.karasu256.kboard.ui.components.LanguageKey
 
 @Composable
 internal fun JapaneseKeyboardScreen(
@@ -39,7 +39,6 @@ internal fun JapaneseKeyboardScreen(
     input: (DriverKey) -> Unit,
     openEmoji: () -> Unit,
     onChangeLayout: () -> Unit,
-    onSwitch: () -> Unit,
 ) {
     val kana = stringArrayResource(R.array.kana_flick_labels)
     val keySpacing = Arrangement.spacedBy(4.5.dp)
@@ -90,7 +89,7 @@ internal fun JapaneseKeyboardScreen(
                             Text(stringResource(R.string.modify_kana), fontSize = 16.sp)
                         }
                     } else {
-                        KeyboardKey(onRelease = onSwitch) { Icon(Icons.Outlined.Language, stringResource(R.string.language)) }
+                        LanguageKey(onChangeLayout)
                     }
                     KeyboardKey(flickLabels = kana.last(), onText = input) { Text(kana.last().take(1), fontSize = 19.sp) }
                     KeyboardKey(flickLabels = stringResource(R.string.punctuation_flick_labels), onText = input) {

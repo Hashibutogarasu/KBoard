@@ -11,7 +11,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KBoard">
         <service
-            android:name=".KBoardService"
+            android:name=".services.KBoardService"
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
