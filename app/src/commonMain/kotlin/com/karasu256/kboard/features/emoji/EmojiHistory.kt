@@ -17,4 +17,9 @@ class EmojiHistory(
         write(updated.values.joinToString("\n"))
         recent = updated
     }
+
+    fun clear() {
+        write("")
+        recent = RecentEmoji()
+    }
 }

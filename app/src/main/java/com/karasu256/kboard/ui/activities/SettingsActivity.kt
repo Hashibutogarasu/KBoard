@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Language
@@ -37,6 +38,9 @@ class SettingsActivity : BaseActivity() {
                 }),
                 SettingsItem(Icons.Outlined.Palette, stringResource(R.string.theme), {
                     open(ThemeSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.History, stringResource(R.string.history), {
+                    open(HistorySettingsActivity::class.java)
                 }),
             ),
             listOf(

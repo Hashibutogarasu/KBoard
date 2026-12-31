@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.karasu256.kboard.KBoardApplication
+import com.karasu256.kboard.features.emoji.EmojiHistory
 import com.karasu256.kboard.features.storage.DataStorePreferenceRepository
 import com.karasu256.kboard.features.storage.PreferenceRepository
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,14 @@ internal class AppSettings(context: Context) {
     val keyboard = KeyboardSettingsRepository(preferences)
     val email = EmailSettingsRepository(preferences)
     val conversion = ConversionSettingsRepository(preferences)
+    val emojiHistory = EmojiHistory(
+        read = { preferences.string("recent") },
+        write = { preferences.setString("recent", it) },
+    )
+    val symbolHistory = EmojiHistory(
+        read = { preferences.string("recent_symbols") },
+        write = { preferences.setString("recent_symbols", it) },
+    )
 
     private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion)
 
