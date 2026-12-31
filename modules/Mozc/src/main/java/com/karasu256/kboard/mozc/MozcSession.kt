@@ -1,7 +1,5 @@
 package com.karasu256.kboard.mozc
 
-import android.content.Context
-import android.util.AtomicFile
 import com.google.android.apps.inputmethod.libs.mozc.session.MozcJni
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Capability
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Command
@@ -11,9 +9,8 @@ import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.KeyEvent
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Output
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Request
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.SessionCommand
-import java.io.File
 
-class MozcSession(context: Context, private val alphabet: Boolean = false) : AutoCloseable {
+class MozcSession(files: MozcFiles, private val alphabet: Boolean = false) : AutoCloseable {
     data class Candidate(val id: Int, val text: String, val exact: Boolean)
 
     private var id = 0L
@@ -27,7 +24,7 @@ class MozcSession(context: Context, private val alphabet: Boolean = false) : Aut
             .map { Candidate(it.id, it.value, exact = !it.hasKey() || it.key == composing) }
 
     init {
-        load(context.applicationContext)
+        load(files)
         id = send(Input.CommandType.CREATE_SESSION) {
             capability = Capability.newBuilder()
                 .setTextDeletion(Capability.TextDeletionCapabilityType.DELETE_PRECEDING_TEXT)
@@ -173,27 +170,13 @@ class MozcSession(context: Context, private val alphabet: Boolean = false) : Aut
         lateinit var kanaModifiers: Map<Char, String>
 
         @Synchronized
-        fun load(context: Context) {
+        fun load(files: MozcFiles) {
             if (::kanaModifiers.isInitialized) return
-            val profile = File(context.noBackupFilesDir, "mozc")
-            check(profile.isDirectory || profile.mkdirs())
-            val dictionary = File(profile, "mozc-25fd28cb.data")
-            if (!dictionary.isFile) {
-                val file = AtomicFile(dictionary)
-                val stream = file.startWrite()
-                try {
-                    context.assets.open("mozc/mozc.data").use { it.copyTo(stream) }
-                    file.finishWrite(stream)
-                } catch (e: Exception) {
-                    file.failWrite(stream)
-                    throw e
-                }
-            }
             System.loadLibrary("mozc")
             check(MozcJni.initialize())
-            check(MozcJni.onPostLoad(profile.absolutePath, dictionary.absolutePath))
+            check(MozcJni.onPostLoad(files.profile.absolutePath, files.dictionary.absolutePath))
             check(MozcJni.getDataVersion().isNotEmpty())
-            kanaModifiers = loadKanaModifiers(context)
+            kanaModifiers = files.kanaModifiers
         }
     }
 }

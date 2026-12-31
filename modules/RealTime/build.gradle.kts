@@ -46,10 +46,11 @@ androidComponents {
 }
 
 val hostBuild = layout.buildDirectory.dir("host")
+val cmake = providers.environmentVariable("CMAKE").orElse("cmake")
 
 val configureHostLibrary = tasks.register<Exec>("configureHostLibrary") {
     commandLine(
-        "cmake",
+        cmake.get(),
         "-S", file("src/main/cpp").absolutePath,
         "-B", hostBuild.get().asFile.absolutePath,
         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
@@ -58,7 +59,7 @@ val configureHostLibrary = tasks.register<Exec>("configureHostLibrary") {
 
 val buildHostLibrary = tasks.register<Exec>("buildHostLibrary") {
     dependsOn(configureHostLibrary)
-    commandLine("cmake", "--build", hostBuild.get().asFile.absolutePath, "--target", "realtime", "--parallel")
+    commandLine(cmake.get(), "--build", hostBuild.get().asFile.absolutePath, "--target", "realtime", "--parallel")
 }
 
 tasks.withType<Test>().configureEach {

@@ -39,6 +39,28 @@ android {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    val root = rootProject.layout.projectDirectory
+    dependsOn(
+        ":modules:Mozc:buildHostLibrary",
+        ":modules:RealTime:buildHostLibrary",
+        ":modules:RealTime:downloadModel",
+    )
+    systemProperty(
+        "java.library.path",
+        listOf("modules/Mozc/build/host", "modules/RealTime/build/host")
+            .joinToString(File.pathSeparator) { root.dir(it).asFile.absolutePath },
+    )
+    systemProperty("mozc.dictionary", root.file("modules/Mozc/src/main/assets/mozc/mozc.data").asFile.absolutePath)
+    systemProperty("mozc.table", root.file("modules/Mozc/src/main/assets/mozc/flick.tsv").asFile.absolutePath)
+    systemProperty(
+        "realtime.model",
+        root.file("modules/RealTime/build/generated/assets/downloadModel/realtime/ggml-model-Q5_K_M.gguf")
+            .asFile.absolutePath,
+    )
+    testLogging.showStandardStreams = true
+}
+
 dependencies {
     implementation(project(":modules:Mozc"))
     implementation(project(":modules:Twemoji"))
