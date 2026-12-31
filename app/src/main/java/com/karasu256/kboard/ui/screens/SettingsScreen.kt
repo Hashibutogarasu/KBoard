@@ -52,6 +52,7 @@ internal data class SettingsItem(
     val checked: Boolean? = null,
     val onDelete: (() -> Unit)? = null,
     val enabled: Boolean = true,
+    val description: String? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -152,6 +153,7 @@ internal fun SettingsSection(items: List<SettingsItem>) {
                                 item.label, maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         },
+                        supportingContent = item.description?.let { description -> { Text(description) } },
                         leadingContent = {
                             Icon(
                                 item.icon, null, tint = item.iconTint ?: LocalContentColor.current

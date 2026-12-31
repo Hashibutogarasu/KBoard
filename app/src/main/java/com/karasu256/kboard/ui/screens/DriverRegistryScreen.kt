@@ -26,6 +26,10 @@ internal fun DriverRegistryScreen(onBack: () -> Unit) {
                     onClick = { registry.toggle(driver) },
                     checked = registry.isSelected(driver),
                     enabled = registry.canToggle(driver),
+                    description = when (driver) {
+                        ConversionDriver.Mozc -> null
+                        ConversionDriver.RealTime -> stringResource(R.string.real_time_driver_description)
+                    },
                 )
             }
             SettingsSection(items)
