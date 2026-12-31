@@ -47,7 +47,6 @@ internal fun KeyboardScreen(
     onKey: (DriverKey) -> Unit = {},
     onSelect: (Suggestion) -> Unit = {},
     onChangeLayout: () -> Unit = {},
-    onSwitch: () -> Unit = {},
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -120,7 +119,6 @@ internal fun KeyboardScreen(
                         input = input,
                         openEmoji = openEmoji,
                         onChangeLayout = onChangeLayout,
-                        onSwitch = onSwitch,
                     )
                 }
             }

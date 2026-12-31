@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.ui.components.KeyboardKey
+import com.karasu256.kboard.ui.components.LanguageKey
 
 @Composable
 internal fun UsQwertyScreen(onChangeLayout: () -> Unit) {
@@ -84,9 +84,7 @@ internal fun UsQwertyScreen(onChangeLayout: () -> Unit) {
                 )
                 Text(stringResource(R.string.comma), Modifier.offset(y = 5.dp), fontSize = 18.sp)
             }
-            KeyboardKey(onRelease = onChangeLayout) {
-                Icon(Icons.Outlined.Language, stringResource(R.string.language), Modifier.size(20.dp))
-            }
+            LanguageKey(onChangeLayout)
             KeyboardKey(weight = 4.45f) {
                 Text(stringResource(R.string.english), fontSize = 11.sp)
             }
