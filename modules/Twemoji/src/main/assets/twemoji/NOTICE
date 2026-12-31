@@ -1,0 +1,17 @@
+Twemoji 17.0.3
+Copyright 2019 Twitter, Inc and other contributors
+https://github.com/jdecked/twemoji
+
+Graphics licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Font distributed unchanged from JoeBlakeB/ttf-twemoji
+https://github.com/JoeBlakeB/ttf-twemoji/releases/tag/17.0.3
+
+emoji.tsv uses fully qualified sequences, groups and English names from Unicode Emoji 17.0
+https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt
+
+Japanese names and keywords from Unicode CLDR 48
+https://github.com/unicode-org/cldr/blob/release-48/common/annotations/ja.xml
+https://github.com/unicode-org/cldr/blob/release-48/common/annotationsDerived/ja.xml
+See LICENSE-UNICODE.

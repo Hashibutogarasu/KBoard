@@ -38,6 +38,7 @@ private fun Offset.direction(threshold: Float): FlickDirection = when {
 
 internal fun Modifier.trackFlick(
     hasGuide: Boolean,
+    onRelease: (FlickDirection) -> Unit,
     onChange: (FlickDirection?) -> Unit,
 ) = pointerInput(hasGuide) {
     val threshold = 16.dp.toPx()
@@ -50,8 +51,14 @@ internal fun Modifier.trackFlick(
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                 if (change.isConsumed) break
                 change.consume()
-                if (!change.pressed) break
-                if (hasGuide) onChange((change.position - down.position).direction(threshold))
+                val direction = if (hasGuide) {
+                    (change.position - down.position).direction(threshold)
+                } else FlickDirection.Center
+                if (!change.pressed) {
+                    onRelease(direction)
+                    break
+                }
+                onChange(direction)
             }
         } finally {
             onChange(null)

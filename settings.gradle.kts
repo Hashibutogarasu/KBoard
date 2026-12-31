@@ -24,4 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "KBoard"
 include(":app")
- 
+file("modules").listFiles().orEmpty()
+    .filter { it.resolve("build.gradle.kts").isFile || it.resolve("build.gradle").isFile }
+    .forEach { include(":modules:${it.name}") }

@@ -1,0 +1,2 @@
+-keep class com.google.android.apps.inputmethod.libs.mozc.session.MozcJni { *; }
+-keepclassmembers class org.mozc.android.inputmethod.japanese.protobuf.** extends com.google.protobuf.GeneratedMessageLite { <fields>; }
