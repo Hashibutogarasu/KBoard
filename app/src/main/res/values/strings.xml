@@ -49,6 +49,7 @@
     <string name="microphone">マイク</string>
     <string name="undo">元に戻す</string>
     <string name="backspace">削除</string>
+    <string name="erase">消去</string>
     <string name="left">左</string>
     <string name="right">右</string>
     <string name="space">スペース</string>

@@ -1,5 +1,6 @@
 package com.karasu256.kboard
 
+import android.os.SystemClock
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -38,24 +39,48 @@ private fun Offset.direction(threshold: Float): FlickDirection = when {
 
 internal fun Modifier.trackFlick(
     hasGuide: Boolean,
+    backspace: Boolean,
+    hold: Boolean,
     onRelease: (FlickDirection) -> Unit,
     onChange: (FlickDirection?) -> Unit,
-) = pointerInput(hasGuide) {
+) = pointerInput(hasGuide, backspace, hold) {
     val threshold = 16.dp.toPx()
     awaitEachGesture {
         val down = awaitFirstDown()
         down.consume()
         onChange(FlickDirection.Center)
+        var deadline = if (hold || backspace) down.uptimeMillis + viewConfiguration.longPressTimeoutMillis else null
+        var held = false
+        var swiped = false
         try {
             while (true) {
-                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                val timeout = deadline
+                val event = if (timeout == null) awaitPointerEvent() else {
+                    withTimeoutOrNull((timeout - SystemClock.uptimeMillis()).coerceAtLeast(1L)) {
+                        awaitPointerEvent()
+                    }
+                }
+                if (event == null) {
+                    held = true
+                    onRelease(FlickDirection.Center)
+                    deadline = if (backspace) SystemClock.uptimeMillis() + 65L else null
+                    continue
+                }
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
                 if (change.isConsumed) break
                 change.consume()
-                val direction = if (hasGuide) {
-                    (change.position - down.position).direction(threshold)
-                } else FlickDirection.Center
+                val delta = change.position - down.position
+                val direction = when {
+                    hasGuide -> delta.direction(threshold)
+                    backspace && !held && delta.direction(threshold) == FlickDirection.Left -> {
+                        swiped = true
+                        deadline = null
+                        FlickDirection.Left
+                    }
+                    else -> FlickDirection.Center
+                }
                 if (!change.pressed) {
-                    onRelease(direction)
+                    if (!held && (!swiped || direction == FlickDirection.Left)) onRelease(direction)
                     break
                 }
                 onChange(direction)

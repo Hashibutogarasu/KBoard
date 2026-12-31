@@ -232,8 +232,14 @@ internal fun EmojiKeyboard(
                         .background(colors.surfaceContainerHigh).clickable {
                             starts[8]?.let { scope.launch { grid.animateScrollToItem(it) } }
                         }.padding(8.dp))
-                Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.backspace),
-                    Modifier.weight(1.3f).fillMaxHeight().clickable { onKey(Key.Backspace) }.padding(6.dp))
+                Key(
+                    weight = 1.3f,
+                    background = colors.surfaceContainerLow,
+                    onSwipeLeft = { onKey(Key.DeleteWord) },
+                    onRelease = { onKey(Key.Backspace) },
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.backspace), Modifier.size(26.dp))
+                }
             }
         }
     }

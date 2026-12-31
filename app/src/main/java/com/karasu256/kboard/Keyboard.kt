@@ -52,8 +52,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
@@ -63,6 +65,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.driver.Key as DriverKey
@@ -100,6 +104,7 @@ internal fun Keyboard(
         when (key) {
             is DriverKey.Text -> query += key.value
             DriverKey.Backspace -> query = query.dropLast(1)
+            DriverKey.DeleteWord -> query = ""
             DriverKey.Space -> query += ' '
             DriverKey.Enter -> page = Page.Emoji
             else -> Unit
@@ -150,7 +155,7 @@ internal fun Keyboard(
                         horizontalArrangement = keySpacing,
                     ) {
                         when (row) {
-                            0 -> Key(accent = true) {
+                            0 -> Key(accent = true, hold = true, onRelease = { input(DriverKey.Undo) }) {
                                 Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo))
                             }
                             1 -> Key(accent = true, onRelease = { input(DriverKey.Left) }) {
@@ -206,7 +211,12 @@ internal fun Keyboard(
                             2 -> DriverKey.Space
                             else -> DriverKey.Enter
                         }
-                        Key(accent = true, pill = row == 3, onRelease = { input(action) }) {
+                        Key(
+                            accent = true,
+                            pill = row == 3,
+                            onSwipeLeft = if (row == 0) ({ input(DriverKey.DeleteWord) }) else null,
+                            onRelease = { input(action) },
+                        ) {
                             when (row) {
                                 0 -> Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.backspace))
                                 1 -> Icon(Icons.AutoMirrored.Rounded.ArrowRight, stringResource(R.string.right))
@@ -272,26 +282,32 @@ private fun Toolbar(
 }
 
 @Composable
-private fun RowScope.Key(
+internal fun RowScope.Key(
     accent: Boolean = false,
     pill: Boolean = false,
+    weight: Float = 1f,
+    background: Color? = null,
     flickLabels: String? = null,
     onText: ((DriverKey.Text) -> Unit)? = null,
+    hold: Boolean = false,
+    onSwipeLeft: (() -> Unit)? = null,
     onRelease: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     var direction by remember { mutableStateOf<FlickDirection?>(null) }
     val release by rememberUpdatedState<(FlickDirection) -> Unit> { selected ->
-        if (flickLabels != null) {
+        if (selected == FlickDirection.Left && onSwipeLeft != null) {
+            onSwipeLeft()
+        } else if (flickLabels != null) {
             onText?.invoke(DriverKey.Text(flickLabels[selected.ordinal].toString()))
         } else onRelease?.invoke()
     }
     Surface(
         modifier = Modifier
-            .weight(1f)
+            .weight(weight)
             .fillMaxHeight()
-            .trackFlick(flickLabels != null, { release(it) }) { direction = it }
+            .trackFlick(flickLabels != null, onSwipeLeft != null, hold, { release(it) }) { direction = it }
             .semantics {
                 if (onText != null || onRelease != null) {
                     onClick {
@@ -301,16 +317,33 @@ private fun RowScope.Key(
                 }
             },
         shape = if (pill) CircleShape else RoundedCornerShape(7.dp),
-        color = if (accent) colors.secondaryContainer else colors.surfaceContainerHighest,
+        color = background ?: if (accent) colors.secondaryContainer else colors.surfaceContainerHighest,
         contentColor = if (accent) colors.onSecondaryContainer else colors.onSurface,
     ) {
         Box(
-            modifier = Modifier.fillMaxSize().keyHighlight(direction, colors.onSurface, colors.primary),
+            modifier = Modifier.fillMaxSize().keyHighlight(
+                if (onSwipeLeft != null && direction != null) FlickDirection.Center else direction,
+                colors.onSurface, colors.primary,
+            ),
             contentAlignment = Alignment.Center,
         ) {
             content()
             if (flickLabels != null) {
                 direction?.let { FlickPreview(flickLabels, it) }
+            } else if (onSwipeLeft != null && direction == FlickDirection.Left) {
+                val offset = with(LocalDensity.current) { 40.dp.roundToPx() }
+                Popup(Alignment.TopCenter, IntOffset(0, -offset)) {
+                    Surface(
+                        modifier = Modifier.size(56.dp, 40.dp),
+                        shape = RoundedCornerShape(4.dp),
+                        color = colors.primary,
+                        contentColor = colors.onPrimary,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.erase), fontSize = 14.sp)
+                        }
+                    }
+                }
             }
         }
     }

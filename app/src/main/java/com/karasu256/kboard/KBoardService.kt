@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -39,6 +40,7 @@ class KBoardService(
     private var session: KeyboardSession? = null
     private var generation by mutableStateOf(0)
     private var allowHistory = false
+    private var deletedWord: String? = null
     private val history by lazy {
         val preferences = getSharedPreferences("emoji", MODE_PRIVATE)
         EmojiHistory(
@@ -83,7 +85,10 @@ class KBoardService(
         val capabilities = fieldPolicy.resolve(info)
         allowHistory = capabilities.allowHistory
         recent = if (allowHistory) history.recent else RecentEmoji()
-        if (!capabilities.allowConversion) return
+        if (capabilities.allowConversion) startConversion()
+    }
+
+    private fun startConversion() {
         worker.execute {
             try {
                 val mozc = MozcSession(applicationContext)
@@ -98,9 +103,18 @@ class KBoardService(
 
     private fun dispatch(fallback: Key?, operation: (KeyboardSession) -> KeyboardSession.Result?) {
         val target = generation
+        val connection = currentInputConnection ?: return
         worker.execute {
+            var deletion: String? = null
             val result = try {
-                session?.let(operation)
+                session?.let { active ->
+                    val result = operation(active)
+                    if (fallback == Key.DeleteWord && result == null && connection.getSelectedText(0).isNullOrEmpty()) {
+                        val before = connection.getTextBeforeCursor(256, 0)?.toString().orEmpty()
+                        deletion = active.previousWord(before)
+                    }
+                    result
+                }
             } catch (error: Exception) {
                 Log.w("KBoard", "Input session failed", error)
                 closeSession()
@@ -108,12 +122,19 @@ class KBoardService(
             }
             main.post {
                 if (target != generation) return@post
-                val connection = currentInputConnection ?: return@post
                 if (result == null && fallback == null) return@post
+                if (result == null && fallback == Key.Undo && composing) return@post
+                val restore = deletedWord
+                deletedWord = null
                 connection.beginBatchEdit()
                 try {
                     if (result != null) {
                         val edit = result.edit
+                        if (edit.replaces.isNotEmpty() && !connection.deleteMatchingSuffix(edit.replaces)) {
+                            resetSession()
+                            startConversion()
+                            return@post
+                        }
                         if (edit.committed.isNotEmpty()) connection.commitText(edit.committed, 1)
                         if (edit.composing.isNotEmpty() || edit.committed.isEmpty()) {
                             connection.setComposingText(edit.composing, 1)
@@ -134,6 +155,18 @@ class KBoardService(
                         when (fallback) {
                             is Key.Text -> connection.commitText(fallback.value, 1)
                             Key.Backspace -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+                            Key.DeleteWord -> {
+                                val word = deletion
+                                if (!connection.getSelectedText(0).isNullOrEmpty()) {
+                                    connection.commitText("", 1)
+                                } else if (!word.isNullOrEmpty() && connection.deleteMatchingSuffix(word) && allowHistory) {
+                                    deletedWord = word
+                                }
+                            }
+                            Key.Undo -> {
+                                if (restore != null) connection.commitText(restore, 1)
+                                else connection.performContextMenuAction(android.R.id.undo)
+                            }
                             Key.Space -> sendKeyChar(' ')
                             Key.Enter -> sendKeyChar('\n')
                             Key.Left -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)
@@ -148,6 +181,12 @@ class KBoardService(
         }
     }
 
+    private fun InputConnection.deleteMatchingSuffix(text: String): Boolean {
+        if (!getSelectedText(0).isNullOrEmpty()) return false
+        if (getTextBeforeCursor(text.length, 0)?.toString() != text) return false
+        return deleteSurroundingText(text.length, 0)
+    }
+
     override fun onFinishInputView(finishingInput: Boolean) {
         resetSession()
         super.onFinishInputView(finishingInput)
@@ -155,6 +194,7 @@ class KBoardService(
 
     private fun resetSession() {
         generation++
+        deletedWord = null
         suggestions = emptyList()
         composing = false
         worker.execute(::closeSession)
