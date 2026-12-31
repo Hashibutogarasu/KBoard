@@ -8,6 +8,7 @@ import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
@@ -54,6 +55,9 @@ class SettingsActivity : BaseActivity() {
             listOf(
                 SettingsItem(Icons.Outlined.Tune, stringResource(R.string.advanced_settings), {
                     open(AdvancedSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.Description, stringResource(R.string.open_source_licenses), {
+                    open(LicensesActivity::class.java)
                 }),
                 SettingsItem(Icons.Outlined.Info, stringResource(R.string.app_info), ::openAppInfo),
             ),

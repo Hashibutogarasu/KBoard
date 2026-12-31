@@ -37,17 +37,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.features.settings.SettingsRepository
 import com.karasu256.kboard.ui.components.ConfirmDialog
 
 internal data class SettingsItem(
-    val icon: ImageVector,
+    val icon: ImageVector?,
     val label: String,
     val onClick: () -> Unit,
     val iconTint: Color? = null,
@@ -64,6 +66,7 @@ internal fun SettingsScreen(
     @StringRes title: Int,
     onBack: (() -> Unit)? = null,
     repository: SettingsRepository? = null,
+    spacing: Dp = 16.dp,
     content: LazyListScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -132,7 +135,7 @@ internal fun SettingsScreen(
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 16.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing),
             content = content,
         )
     }
@@ -142,48 +145,53 @@ internal fun SettingsScreen(
 internal fun SettingsSection(items: List<SettingsItem>) {
     Surface(shape = MaterialTheme.shapes.large, color = Color.Transparent) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            items.forEach { item ->
-                Surface(
-                    onClick = item.onClick,
-                    enabled = item.enabled,
-                    shape = RoundedCornerShape(4.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                ) {
-                    ListItem(
-                        modifier = Modifier.heightIn(min = 72.dp),
-                        headlineContent = {
-                            Text(
-                                item.label, maxLines = 1, overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        supportingContent = item.description?.let { description -> { Text(description) } },
-                        leadingContent = {
-                            Icon(
-                                item.icon, null, tint = item.iconTint ?: LocalContentColor.current
-                            )
-                        },
-                        trailingContent = item.checked?.let { checked ->
-                            {
-                                Switch(
-                                    checked = checked,
-                                    onCheckedChange = { item.onClick() },
-                                    enabled = item.enabled,
-                                )
-                            }
-                        } ?: item.onDelete?.let { delete ->
-                            {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    item.value?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                                    IconButton(onClick = delete) {
-                                        Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
-                                    }
-                                }
-                            }
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            items.forEach { item -> SettingsRow(item) }
+        }
+    }
+}
+
+@Composable
+internal fun SettingsRow(item: SettingsItem, shape: Shape = RoundedCornerShape(4.dp)) {
+    Surface(
+        onClick = item.onClick,
+        enabled = item.enabled,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        ListItem(
+            modifier = Modifier.heightIn(min = 72.dp),
+            headlineContent = {
+                Text(
+                    item.label, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            },
+            supportingContent = item.description?.let { description -> { Text(description) } },
+            leadingContent = item.icon?.let { icon ->
+                {
+                    Icon(
+                        icon, null, tint = item.iconTint ?: LocalContentColor.current
                     )
                 }
-            }
-        }
+            },
+            trailingContent = item.checked?.let { checked ->
+                {
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = { item.onClick() },
+                        enabled = item.enabled,
+                    )
+                }
+            } ?: item.onDelete?.let { delete ->
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        item.value?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                        IconButton(onClick = delete) {
+                            Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
+                        }
+                    }
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
     }
 }
