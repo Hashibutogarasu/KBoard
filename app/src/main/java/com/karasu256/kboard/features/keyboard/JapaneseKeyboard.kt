@@ -5,16 +5,22 @@ import com.karasu256.kboard.api.KeyboardDriver
 import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.Key
+import com.karasu256.kboard.data.KeyboardType
 
-class JapaneseKeyboard : IKeyboard {
+class JapaneseKeyboard(
+    private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
+) : IKeyboard {
+    override val type = KeyboardType.Japanese
     override var driver: KeyboardDriver? = null
         private set
     override var suggestionDriver: SuggestionDriver? = null
         private set
 
-    fun connect(driver: KeyboardDriver, suggestions: SuggestionDriver) {
-        check(this.driver == null)
-        this.driver = driver
+    override fun open(allowConversion: Boolean) {
+        if (!allowConversion) return
+        check(driver == null)
+        val (keyboard, suggestions) = connect()
+        driver = keyboard
         suggestionDriver = suggestions
     }
 
@@ -27,5 +33,12 @@ class JapaneseKeyboard : IKeyboard {
     override fun output(edit: Edit, commit: (String) -> Unit, compose: (String) -> Unit) {
         if (edit.committed.isNotEmpty()) commit(edit.committed)
         if (edit.composing.isNotEmpty() || edit.committed.isEmpty()) compose(edit.composing)
+    }
+
+    override fun close() {
+        val active = driver
+        driver = null
+        suggestionDriver = null
+        active?.close()
     }
 }
