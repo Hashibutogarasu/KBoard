@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.automirrored.rounded.ArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.ArrowRight
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,8 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.data.Key as DriverKey
+import com.karasu256.kboard.ui.components.BackspaceKey
 import com.karasu256.kboard.ui.components.KeyboardKey
 import com.karasu256.kboard.ui.components.LanguageKey
+import com.karasu256.kboard.ui.theme.KBoardTheme
 
 @Composable
 internal fun JapaneseKeyboardScreen(
@@ -39,6 +39,7 @@ internal fun JapaneseKeyboardScreen(
     input: (DriverKey) -> Unit,
     openEmoji: () -> Unit,
     onChangeLayout: () -> Unit,
+    onNumbers: () -> Unit,
 ) {
     val kana = stringArrayResource(R.array.kana_flick_labels)
     val keySpacing = Arrangement.spacedBy(4.5.dp)
@@ -59,7 +60,7 @@ internal fun JapaneseKeyboardScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowLeft, stringResource(R.string.left))
                     }
                     2 -> Row(Modifier.weight(1f), horizontalArrangement = keySpacing) {
-                        KeyboardKey(accent = true) {
+                        KeyboardKey(accent = true, onRelease = onNumbers) {
                             Text(stringResource(R.string.numbers_label), fontSize = 14.sp, maxLines = 1)
                         }
                         KeyboardKey(accent = true, onRelease = openEmoji) {
@@ -71,7 +72,7 @@ internal fun JapaneseKeyboardScreen(
                             Text(stringResource(R.string.kana_label), fontSize = 18.sp)
                             Text(
                                 stringResource(R.string.latin_label),
-                                color = LocalContentColor.current.copy(alpha = 0.4f),
+                                color = KBoardTheme.colors.accentKeyHint,
                                 fontSize = 26.sp,
                             )
                         }
@@ -102,25 +103,26 @@ internal fun JapaneseKeyboardScreen(
                     }
                 }
 
-                val action = when (row) {
-                    0 -> DriverKey.Backspace
-                    1 -> DriverKey.Right
-                    2 -> DriverKey.Space
-                    else -> DriverKey.Enter
-                }
-                KeyboardKey(
-                    accent = true,
-                    pill = row == 3,
-                    onSwipeLeft = if (row == 0) ({ input(DriverKey.DeleteWord) }) else null,
-                    onRelease = { input(action) },
-                ) {
-                    when (row) {
-                        0 -> Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.backspace))
-                        1 -> Icon(Icons.AutoMirrored.Rounded.ArrowRight, stringResource(R.string.right))
-                        2 -> if (composing && !searching) Text(stringResource(R.string.convert))
-                        else Icon(Icons.Rounded.SpaceBar, stringResource(R.string.space))
-                        3 -> if (searching) Icon(Icons.Rounded.Search, stringResource(R.string.search))
-                        else Icon(Icons.AutoMirrored.Rounded.KeyboardReturn, stringResource(R.string.enter))
+                if (row == 0) {
+                    BackspaceKey(weight = 1f, input = input)
+                } else {
+                    val action = when (row) {
+                        1 -> DriverKey.Right
+                        2 -> DriverKey.Space
+                        else -> DriverKey.Enter
+                    }
+                    KeyboardKey(
+                        accent = true,
+                        pill = row == 3,
+                        onRelease = { input(action) },
+                    ) {
+                        when (row) {
+                            1 -> Icon(Icons.AutoMirrored.Rounded.ArrowRight, stringResource(R.string.right))
+                            2 -> if (composing && !searching) Text(stringResource(R.string.convert))
+                            else Icon(Icons.Rounded.SpaceBar, stringResource(R.string.space))
+                            3 -> if (searching) Icon(Icons.Rounded.Search, stringResource(R.string.search))
+                            else Icon(Icons.AutoMirrored.Rounded.KeyboardReturn, stringResource(R.string.enter))
+                        }
                     }
                 }
             }

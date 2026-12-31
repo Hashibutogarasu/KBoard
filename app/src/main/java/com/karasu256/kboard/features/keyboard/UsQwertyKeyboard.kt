@@ -14,6 +14,13 @@ class UsQwertyKeyboard : IKeyboard {
 
     override fun open(allowConversion: Boolean) = Unit
     override fun input(key: Key): Edit? = null
+
+    override fun previousWord(beforeCursor: String): String? {
+        val trimmed = beforeCursor.trimEnd()
+        if (trimmed.isEmpty()) return beforeCursor.ifEmpty { null }
+        return trimmed.takeLastWhile { !it.isWhitespace() } + beforeCursor.substring(trimmed.length)
+    }
+
     override fun output(edit: Edit, commit: (String) -> Unit, compose: (String) -> Unit) = Unit
     override fun close() = Unit
 }

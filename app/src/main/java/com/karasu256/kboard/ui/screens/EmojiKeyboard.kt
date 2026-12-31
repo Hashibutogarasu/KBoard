@@ -40,6 +40,7 @@ import com.karasu256.kboard.ui.components.BackButton
 import com.karasu256.kboard.ui.components.EmojiCell
 import com.karasu256.kboard.ui.components.KeyboardKey
 import com.karasu256.kboard.ui.components.rememberEmojiPaint
+import com.karasu256.kboard.ui.theme.KBoardTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -55,7 +56,7 @@ internal fun EmojiKeyboard(
     onKeyboard: () -> Unit,
     onKey: (Key) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = KBoardTheme.colors
     val columns = 9
     val footerHeight = 45.dp
     val categories = remember {
@@ -127,7 +128,7 @@ internal fun EmojiKeyboard(
                 item {
                     Row(
                         Modifier.padding(horizontal = 8.dp).width(110.dp).height(34.dp)
-                            .clip(CircleShape).background(colors.surfaceContainerHigh)
+                            .clip(CircleShape).background(colors.chip)
                             .clickable(onClick = onSearch).padding(horizontal = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -140,7 +141,7 @@ internal fun EmojiKeyboard(
                     val active = index == selected.value && query.isBlank()
                     Box(
                         Modifier.padding(end = 1.5.dp).size(34.dp).clip(CircleShape)
-                            .background(if (active) colors.primary else colors.surfaceContainerLow)
+                            .background(if (active) colors.highlight else colors.emojiBackground)
                             .clickable(enabled = index in starts && query.isBlank()) {
                                 scope.launch { grid.animateScrollToItem(starts.getValue(index)) }
                             },
@@ -148,7 +149,7 @@ internal fun EmojiKeyboard(
                     ) {
                         Icon(
                             categories[index], titles[index], Modifier.size(18.dp),
-                            tint = if (active) colors.onPrimary else colors.onSurface.copy(alpha = 0.62f),
+                            tint = if (active) colors.highlightContent else colors.inactiveContent,
                         )
                     }
                 }
@@ -163,7 +164,7 @@ internal fun EmojiKeyboard(
                 groups.forEach { (index, section) ->
                     item(key = index, contentType = "header") {
                         Box(Modifier.height(24.dp).padding(start = 7.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(query.ifBlank { titles[index] }, fontSize = 11.sp, color = colors.onSurfaceVariant, maxLines = 1)
+                            Text(query.ifBlank { titles[index] }, fontSize = 11.sp, color = colors.contentVariant, maxLines = 1)
                         }
                     }
                     itemsIndexed(section, key = { row, _ -> "$index:$row" }, contentType = { _, _ -> "row" }) { _, row ->
@@ -180,7 +181,7 @@ internal fun EmojiKeyboard(
                 if (grid.isScrollInProgress) {
                     val height = 8.dp.toPx()
                     val progress = grid.firstVisibleItemIndex.toFloat() / rowCount
-                    drawRect(colors.onSurface.copy(alpha = 0.4f),
+                    drawRect(colors.scrollbar,
                         Offset(size.width - 4.dp.toPx(), (size.height - height) * progress),
                         Size(4.dp.toPx(), height))
                 }
@@ -188,7 +189,7 @@ internal fun EmojiKeyboard(
             Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(footerHeight)
                     .graphicsLayer { translationY = footerOffset.value * size.height }
-                    .background(colors.surfaceContainerLow).padding(top = 7.dp),
+                    .background(colors.emojiBackground).padding(top = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
@@ -196,21 +197,21 @@ internal fun EmojiKeyboard(
                     Text(keyboardLabel, fontSize = 15.sp)
                 }
                 Icon(Icons.Outlined.EmojiEmotions, stringResource(R.string.emoji),
-                    Modifier.weight(1f).fillMaxHeight().background(colors.primary, CircleShape).padding(9.dp),
-                    tint = colors.onPrimary)
-                val button = Modifier.weight(1f).fillMaxHeight().background(colors.surfaceContainerHigh, RoundedCornerShape(12.dp))
-                val muted = colors.onSurface.copy(alpha = 0.28f)
+                    Modifier.weight(1f).fillMaxHeight().background(colors.highlight, CircleShape).padding(9.dp),
+                    tint = colors.highlightContent)
+                val button = Modifier.weight(1f).fillMaxHeight().background(colors.chip, RoundedCornerShape(12.dp))
+                val muted = colors.mutedContent
                 Icon(Icons.Rounded.Gif, stringResource(R.string.gif), button.padding(5.dp), tint = muted)
                 Icon(Icons.Outlined.StickyNote2, stringResource(R.string.stickers), button.padding(8.dp), tint = muted)
                 Box(button, contentAlignment = Alignment.Center) { Text(stringResource(R.string.emoticons), fontSize = 18.sp) }
                 Icon(Icons.Outlined.StarOutline, stringResource(R.string.symbols),
                     Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
-                        .background(colors.surfaceContainerHigh).clickable {
+                        .background(colors.chip).clickable {
                             starts[8]?.let { scope.launch { grid.animateScrollToItem(it) } }
                         }.padding(8.dp))
                 KeyboardKey(
                     weight = 1.3f,
-                    background = colors.surfaceContainerLow,
+                    background = colors.emojiBackground,
                     onSwipeLeft = { onKey(Key.DeleteWord) },
                     onRelease = { onKey(Key.Backspace) },
                 ) {

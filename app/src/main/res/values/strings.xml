@@ -7,9 +7,24 @@
         <item>zxcvbnm</item>
     </string-array>
     <string name="us_digits" translatable="false">1234567890</string>
+    <string-array name="us_number_rows" translatable="false">
+        <item>1234567890</item>
+        <item>\@#$_&amp;-+()/</item>
+        <item>*\"\':;!?</item>
+    </string-array>
+    <string-array name="us_symbol_rows" translatable="false">
+        <item>~`|•√π÷×¶∆</item>
+        <item>£¢€¥^°={}\\</item>
+        <item>%©®™✓[]</item>
+    </string-array>
+    <string name="symbols_label" translatable="false">=\\&lt;</string>
+    <string name="letters_label" translatable="false">ABC</string>
+    <string name="less_than" translatable="false">&lt;</string>
+    <string name="greater_than" translatable="false">&gt;</string>
     <string name="english" translatable="false">English</string>
     <string name="comma" translatable="false">,</string>
     <string name="period" translatable="false">.</string>
+    <string name="us_period_menu" translatable="false">".?!'-:"</string>
     <string name="shift">シフト</string>
 
     <string-array name="kana_flick_labels" translatable="false">
@@ -65,4 +80,18 @@
     <string name="space">スペース</string>
     <string name="enter">改行</string>
     <string name="language">言語</string>
+    <string name="enable_keyboard">キーボードを有効化</string>
+    <string name="switch_keyboard">キーボードを切り替え</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="theme">テーマ</string>
+    <string name="primary_color">プライマリカラー</string>
+    <string name="secondary_color">セカンダリカラー</string>
+    <string name="ok">決定</string>
+    <string name="advanced_settings">詳細設定</string>
+    <string name="reset_settings">設定をリセット</string>
+    <string name="reset">リセット</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="discard">破棄</string>
+    <string name="discard_changes">まだ保存されてない変更があります</string>
 </resources>

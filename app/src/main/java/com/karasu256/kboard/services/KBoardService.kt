@@ -37,6 +37,7 @@ class KBoardService(
     private val keyboards by lazy { keyboardProvider(applicationContext) }
     private var type by mutableStateOf(KeyboardType.Japanese)
     private val keyboard get() = keyboards.first { it.type == type }
+    private var returnType by mutableStateOf<KeyboardType?>(null)
     private val io by lazy {
         val preferences = getSharedPreferences("emoji", MODE_PRIVATE)
         KeyboardIOService(
@@ -66,6 +67,8 @@ class KBoardService(
                     KeyboardScreen(
                         type = type,
                         onChangeLayout = ::switchToNextKeyboard,
+                        onNumbers = ::openNumbers,
+                        onReturn = if (returnType != null) ::returnFromNumbers else null,
                         composing = io.composing,
                         suggestions = io.suggestions,
                         recent = io.recent,
@@ -95,13 +98,28 @@ class KBoardService(
         switchKeyboard(keyboards[next].type)
     }
 
+    private fun openNumbers() {
+        val previous = type
+        switchKeyboard(KeyboardType.UsQwerty)
+        returnType = previous
+    }
+
+    private fun returnFromNumbers() {
+        returnType?.let(::switchKeyboard)
+    }
+
     private fun switchKeyboard(next: KeyboardType) {
+        returnType = null
         type = next
         if (isInputViewShown) io.switchTo(keyboard)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         io.finish()
+        returnType?.let {
+            type = it
+            returnType = null
+        }
         super.onFinishInputView(finishingInput)
     }
 

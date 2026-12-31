@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karasu256.kboard.data.Emoji
+import com.karasu256.kboard.ui.theme.KBoardTheme
 import com.karasu256.kboard.ui.theme.KeyboardFonts.twemoji
 
 @Composable
@@ -40,7 +41,7 @@ internal fun rememberEmojiPaint(): Paint {
 @Composable
 internal fun EmojiCell(entry: Emoji, paint: Paint, modifier: Modifier, onSelect: (String) -> Unit) {
     var expanded by remember(entry) { mutableStateOf(false) }
-    val marker = MaterialTheme.colorScheme.onSurfaceVariant
+    val marker = KBoardTheme.colors.contentVariant
     Box(
         modifier.height(47.dp).semantics { contentDescription = entry.name }
             .combinedClickable(

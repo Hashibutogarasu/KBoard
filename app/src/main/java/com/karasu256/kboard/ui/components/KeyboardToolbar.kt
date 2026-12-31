@@ -21,7 +21,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Window
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.data.Suggestion
+import com.karasu256.kboard.ui.theme.KBoardTheme
 import com.karasu256.kboard.ui.theme.KeyboardFonts.twemoji
 
 @Composable
@@ -61,21 +61,21 @@ internal fun KeyboardToolbar(
         val icon = Modifier.size(34.dp).padding(7.dp)
         Icon(Icons.Rounded.Window, stringResource(R.string.menu), icon)
         val emojiButton = if (searching) {
-            Modifier.size(58.dp, 26.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            Modifier.size(58.dp, 26.dp).background(KBoardTheme.colors.highlightContainer, CircleShape)
                 .padding(vertical = 3.dp)
         } else icon
         Icon(
             Icons.Outlined.EmojiEmotions,
             stringResource(R.string.emoji),
             Modifier.clickable(onClick = onEmoji).then(emojiButton),
-            tint = if (searching) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current,
+            tint = if (searching) KBoardTheme.colors.highlightContainerContent else LocalContentColor.current,
         )
         Icon(Icons.Rounded.ContentPaste, stringResource(R.string.clipboard), icon)
         Icon(Icons.Rounded.Settings, stringResource(R.string.settings), icon)
         Icon(
             Icons.Rounded.Mic,
             stringResource(R.string.microphone),
-            Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).then(icon),
+            Modifier.background(KBoardTheme.colors.key, CircleShape).then(icon),
         )
     }
 }
