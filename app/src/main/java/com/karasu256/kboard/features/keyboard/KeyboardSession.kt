@@ -43,8 +43,7 @@ class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
     private fun Key.edits() = this is Key.Text || this == Key.Backspace || this == Key.ModifyKana
 
     private fun Key.commitsComposition() = this == Key.Enter || this == Key.Left || this == Key.Right ||
-        this is Key.Emoji || this is Key.Symbol || this is Key.Paste ||
-        this == Key.Space && keyboard.suggestionDriver == null
+        this is Key.Emoji || this is Key.Symbol || this is Key.Paste
 
     private fun commit(text: String): KeyboardResult {
         shown = null

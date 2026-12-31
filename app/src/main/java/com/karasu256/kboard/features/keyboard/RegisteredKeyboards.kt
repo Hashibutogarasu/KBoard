@@ -5,7 +5,6 @@ import com.karasu256.kboard.KBoardApplication
 import com.karasu256.kboard.R
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.data.ConversionDriver
-import com.karasu256.kboard.mozc.loadKanaModifiers
 import com.karasu256.kboard.features.accounts.EmailSuggestionDriver
 import com.karasu256.kboard.features.correction.ReadingCorrectionDriver
 import com.karasu256.kboard.features.mozc.MozcDriver
@@ -31,22 +30,16 @@ fun registeredKeyboards(context: Context): List<IKeyboard> = listOf(
             } else null
         },
     ) {
-        if (context.appSettings.drivers.isEnabled(ConversionDriver.Mozc)) {
-            val mozc = MozcSession(context)
-            MozcDriver(mozc) to MozcSuggestionDriver(mozc)
-        } else {
-            KanaComposerDriver(loadKanaModifiers(context)) to null
-        }
+        val core = MozcDriver(MozcSession(context))
+        core to core
     },
-    UsQwertyKeyboard(
-        conversionEnabled = {
-            context.appSettings.keyboard.saved && context.appSettings.drivers.isEnabled(ConversionDriver.Mozc)
-        },
-    ) { capabilities ->
+    UsQwertyKeyboard(conversionEnabled = { context.appSettings.keyboard.saved }) { capabilities ->
         val email = context.appSettings.email.saved
         val addresses = if (capabilities.allowHistory && email.enabled) email.addresses.sorted() else emptyList()
         val mozc = MozcSession(context, alphabet = true)
-        MozcEnglishDriver(mozc, capabilities.emailField) to
+        val suggestions =
             MozcEnglishSuggestionDriver(mozc, MozcSuggestionDriver(mozc), EmailSuggestionDriver(addresses))
+        val core = MozcEnglishDriver(mozc, capabilities.emailField, suggestions)
+        core to core
     },
 )

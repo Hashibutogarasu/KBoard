@@ -1,6 +1,7 @@
 package com.karasu256.kboard.features.mozc
 
-import com.karasu256.kboard.api.KeyboardDriver
+import com.karasu256.kboard.api.CandidateCoreDriver
+import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.mozc.MozcSession
@@ -8,7 +9,8 @@ import com.karasu256.kboard.mozc.MozcSession
 internal class MozcEnglishDriver(
     private val session: MozcSession,
     private val emailField: Boolean,
-) : KeyboardDriver {
+    suggestions: SuggestionDriver,
+) : CandidateCoreDriver, SuggestionDriver by suggestions {
     override fun input(key: Key): Edit? {
         if (key is Key.Text) return type(key.value)
         if (session.composing.isEmpty()) {
