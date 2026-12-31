@@ -139,6 +139,7 @@
     <string name="weight">重み</string>
     <string name="word_id">単語ID</string>
     <string name="tokens">トークン</string>
+    <string name="open_source_licenses">オープンソースライセンス</string>
     <string name="history">履歴</string>
     <string name="emoji_history">絵文字の履歴</string>
     <string name="symbol_history">記号の履歴</string>
