@@ -10,6 +10,8 @@ class KeyboardSession(
 
     fun input(key: Key): Result? = keyboardDriver.input(key)?.let(::update)
 
+    fun previousWord(beforeCursor: String): String? = keyboardDriver.previousWord(beforeCursor)
+
     fun select(suggestion: Suggestion): Result? {
         if (suggestions.none { it === suggestion }) return null
         return update(suggestionDriver.select(suggestion))
