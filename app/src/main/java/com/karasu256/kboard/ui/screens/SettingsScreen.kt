@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,6 +55,7 @@ internal data class SettingsItem(
     val onDelete: (() -> Unit)? = null,
     val enabled: Boolean = true,
     val description: String? = null,
+    val value: String? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -169,8 +172,11 @@ internal fun SettingsSection(items: List<SettingsItem>) {
                             }
                         } ?: item.onDelete?.let { delete ->
                             {
-                                IconButton(onClick = delete) {
-                                    Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    item.value?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                                    IconButton(onClick = delete) {
+                                        Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
+                                    }
                                 }
                             }
                         },

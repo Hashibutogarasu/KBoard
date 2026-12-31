@@ -47,6 +47,7 @@ internal fun KeyboardScreen(
     recent: RecentEmoji = RecentEmoji(),
     onKey: (DriverKey) -> Unit = {},
     onSelect: (Suggestion) -> Unit = {},
+    onPrioritize: ((Suggestion, Int) -> Unit)? = null,
     onChangeLayout: () -> Unit = {},
     onNumbers: () -> Unit = {},
     onReturn: (() -> Unit)? = null,
@@ -149,6 +150,7 @@ internal fun KeyboardScreen(
                 KeyboardToolbar(
                     suggestions = if (searching) emptyList() else suggestions,
                     onSelect = onSelect,
+                    onPrioritize = onPrioritize,
                     onEmoji = openEmoji,
                     searching = searching,
                     onClipboard = {

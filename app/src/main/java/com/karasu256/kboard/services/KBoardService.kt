@@ -125,6 +125,9 @@ class KBoardService(
                                 onSettings = ::openSettings,
                                 onKey = io::input,
                                 onSelect = io::select,
+                                onPrioritize = if (io.prioritizable) {
+                                    { suggestion, delta -> io.prioritize(suggestion, delta) }
+                                } else null,
                             )
                         }
                     }

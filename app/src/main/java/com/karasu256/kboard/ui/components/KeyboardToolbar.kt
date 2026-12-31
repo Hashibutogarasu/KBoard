@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,6 +36,7 @@ import com.karasu256.kboard.ui.theme.KeyboardFonts.twemoji
 internal fun KeyboardToolbar(
     suggestions: List<Suggestion>,
     onSelect: (Suggestion) -> Unit,
+    onPrioritize: ((Suggestion, Int) -> Unit)?,
     onEmoji: () -> Unit,
     searching: Boolean,
     onClipboard: () -> Unit,
@@ -46,12 +46,11 @@ internal fun KeyboardToolbar(
     if (suggestions.isNotEmpty()) {
         LazyRow(modifier = toolbar, verticalAlignment = Alignment.CenterVertically) {
             items(suggestions) { suggestion ->
-                Box(
-                    Modifier.fillMaxHeight().clickable { onSelect(suggestion) }.padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(suggestion.text, fontFamily = twemoji, maxLines = 1)
-                }
+                CandidateItem(
+                    suggestion = suggestion,
+                    onSelect = { onSelect(suggestion) },
+                    onPrioritize = onPrioritize?.let { prioritize -> { delta -> prioritize(suggestion, delta) } },
+                )
             }
         }
         return

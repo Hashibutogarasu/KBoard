@@ -10,6 +10,7 @@ import com.karasu256.kboard.KBoardApplication
 import com.karasu256.kboard.features.emoji.EmojiHistory
 import com.karasu256.kboard.features.storage.DataStorePreferenceRepository
 import com.karasu256.kboard.features.storage.DriverSettingsRepository
+import com.karasu256.kboard.features.storage.ModelWeightRepository
 import com.karasu256.kboard.features.storage.PreferenceRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +26,7 @@ internal class AppSettings(context: Context) {
     val email = EmailSettingsRepository(preferences)
     val conversion = ConversionSettingsRepository(preferences)
     val drivers = DriverRegistry(DriverSettingsRepository(preferences))
+    val weights = ModelWeightSettingsRepository(ModelWeightRepository(preferences))
     val emojiHistory = EmojiHistory(
         read = { preferences.string("recent") },
         write = { preferences.setString("recent", it) },
@@ -34,7 +36,7 @@ internal class AppSettings(context: Context) {
         write = { preferences.setString("recent_symbols", it) },
     )
 
-    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion, drivers)
+    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion, drivers, weights)
 
     fun reset() = repositories.forEach(SettingsRepository::reset)
 

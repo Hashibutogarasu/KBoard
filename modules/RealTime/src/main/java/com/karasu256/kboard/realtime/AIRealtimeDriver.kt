@@ -15,7 +15,22 @@ abstract class AIRealtimeDriver(
 
     protected abstract fun generate(reading: String, leftContext: String): String
 
+    protected abstract fun tokens(reading: String, text: String): List<Int>
+
     protected open fun accepts(reading: String): Boolean = reading.length > 1
+
+    override fun tokenize(reading: String, text: String): List<Int> {
+        if (!available) return emptyList()
+        return try {
+            tokens(reading, text)
+        } catch (error: LinkageError) {
+            disable(error)
+            emptyList()
+        } catch (error: Exception) {
+            disable(error)
+            emptyList()
+        }
+    }
 
     override fun convert(reading: String, leftContext: String, onResult: (String) -> Unit) {
         cancel()

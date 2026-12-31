@@ -1,5 +1,6 @@
 package com.karasu256.kboard.features.keyboard
 
+import com.karasu256.kboard.api.CandidatePriority
 import com.karasu256.kboard.api.ConversionCorrectionDriver
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.KeyboardDriver
@@ -14,6 +15,7 @@ class JapaneseKeyboard(
     private val spaceReplacement: () -> String?,
     private val realTime: () -> IAIRealtimeDriver?,
     private val correction: () -> ConversionCorrectionDriver?,
+    private val priority: () -> CandidatePriority? = { null },
     private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
 ) : IKeyboard {
     override val type = KeyboardType.Japanese
@@ -24,6 +26,7 @@ class JapaneseKeyboard(
 
     override val realTimeConvertionDriver get() = if (driver != null) realTime() else null
     override val conversionCorrectionDriver get() = if (driver != null) correction() else null
+    override val candidatePriority get() = if (driver != null) priority() else null
 
     override fun open(capabilities: InputCapabilities) {
         if (!capabilities.allowConversion) return
