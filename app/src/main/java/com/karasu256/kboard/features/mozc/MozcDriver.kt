@@ -1,11 +1,15 @@
 package com.karasu256.kboard.features.mozc
 
-import com.karasu256.kboard.api.KeyboardDriver
+import com.karasu256.kboard.api.CandidateCoreDriver
+import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.mozc.MozcSession
 
-internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
+internal class MozcDriver(
+    private val session: MozcSession,
+    suggestions: SuggestionDriver = MozcSuggestionDriver(session),
+) : CandidateCoreDriver, SuggestionDriver by suggestions {
     override fun input(key: Key): Edit? {
         if (key !is Key.Text && key !is Key.Roman && key != Key.Undo && session.composing.isEmpty()) {
             if (session.committed.isNotEmpty()) session.cancel()

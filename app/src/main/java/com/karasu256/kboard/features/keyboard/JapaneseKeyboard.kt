@@ -14,7 +14,7 @@ class JapaneseKeyboard(
     private val spaceReplacement: () -> String?,
     private val realTime: () -> RealTimeConvertionDriver?,
     private val correction: () -> ConversionCorrectionDriver?,
-    private val connect: () -> Pair<KeyboardDriver, SuggestionDriver?>,
+    private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
 ) : IKeyboard {
     override val type = KeyboardType.Japanese
     override var driver: KeyboardDriver? = null

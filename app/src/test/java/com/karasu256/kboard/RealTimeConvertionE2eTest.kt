@@ -6,7 +6,6 @@ import com.karasu256.kboard.features.correction.ReadingCorrectionDriver
 import com.karasu256.kboard.features.keyboard.JapaneseKeyboard
 import com.karasu256.kboard.features.keyboard.KeyboardSession
 import com.karasu256.kboard.features.mozc.MozcDriver
-import com.karasu256.kboard.features.mozc.MozcSuggestionDriver
 import com.karasu256.kboard.mozc.MozcFiles
 import com.karasu256.kboard.mozc.MozcSession
 import com.karasu256.kboard.mozc.readKanaModifiers
@@ -37,8 +36,8 @@ class RealTimeConvertionE2eTest {
             realTime = { driver },
             correction = { ReadingCorrectionDriver() },
         ) {
-            val mozc = MozcSession(files)
-            MozcDriver(mozc) to MozcSuggestionDriver(mozc)
+            val core = MozcDriver(MozcSession(files))
+            core to core
         }
         keyboard.open(InputCapabilities(allowConversion = true, allowHistory = true))
         return KeyboardSession(keyboard)
