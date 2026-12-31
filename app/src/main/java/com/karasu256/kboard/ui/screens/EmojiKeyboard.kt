@@ -1,25 +1,19 @@
-package com.karasu256.kboard
+package com.karasu256.kboard.ui.screens
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.StickyNote2
@@ -31,43 +25,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.EmojiSupportMatch
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.karasu256.kboard.driver.Key
-import com.karasu256.kboard.emoji.Emoji
-import com.karasu256.kboard.emoji.EmojiCatalog
-import com.karasu256.kboard.emoji.RecentEmoji
+import com.karasu256.kboard.R
+import com.karasu256.kboard.data.Key
+import com.karasu256.kboard.data.RecentEmoji
+import com.karasu256.kboard.features.emoji.EmojiCatalog
+import com.karasu256.kboard.ui.components.BackButton
+import com.karasu256.kboard.ui.components.EmojiCell
+import com.karasu256.kboard.ui.components.KeyboardKey
+import com.karasu256.kboard.ui.components.rememberEmojiPaint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-
-@Composable
-private fun rememberEmojiPaint(): Paint {
-    val typeface = LocalFontFamilyResolver.current.resolve(twemoji).value as Typeface
-    val pixels = with(LocalDensity.current) { 34.sp.toPx() }
-    return remember(typeface, pixels) {
-        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            this.typeface = typeface
-            textAlign = Paint.Align.CENTER
-            textSize = pixels
-        }
-    }
-}
 
 @Composable
 internal fun EmojiKeyboard(
@@ -76,7 +51,8 @@ internal fun EmojiKeyboard(
     query: String,
     onSearch: () -> Unit,
     onBack: () -> Unit,
-    onKana: () -> Unit,
+    keyboardLabel: String,
+    onKeyboard: () -> Unit,
     onKey: (Key) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -216,8 +192,8 @@ internal fun EmojiKeyboard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Box(Modifier.weight(1.5f).fillMaxHeight().clickable(onClick = onKana), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.kana_keyboard), fontSize = 15.sp)
+                Box(Modifier.weight(1.5f).fillMaxHeight().clickable(onClick = onKeyboard), contentAlignment = Alignment.Center) {
+                    Text(keyboardLabel, fontSize = 15.sp)
                 }
                 Icon(Icons.Outlined.EmojiEmotions, stringResource(R.string.emoji),
                     Modifier.weight(1f).fillMaxHeight().background(colors.primary, CircleShape).padding(9.dp),
@@ -232,7 +208,7 @@ internal fun EmojiKeyboard(
                         .background(colors.surfaceContainerHigh).clickable {
                             starts[8]?.let { scope.launch { grid.animateScrollToItem(it) } }
                         }.padding(8.dp))
-                Key(
+                KeyboardKey(
                     weight = 1.3f,
                     background = colors.surfaceContainerLow,
                     onSwipeLeft = { onKey(Key.DeleteWord) },
@@ -240,97 +216,6 @@ internal fun EmojiKeyboard(
                 ) {
                     Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.backspace), Modifier.size(26.dp))
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackButton(onClick: () -> Unit) {
-    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back),
-        Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onClick).padding(7.dp))
-}
-
-@Composable
-private fun EmojiCell(entry: Emoji, paint: Paint, modifier: Modifier, onSelect: (String) -> Unit) {
-    var expanded by remember(entry) { mutableStateOf(false) }
-    val marker = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        modifier.height(47.dp).semantics { contentDescription = entry.name }
-            .combinedClickable(
-                onClick = { onSelect(entry.glyph) },
-                onLongClick = if (entry.variants.isEmpty()) null else ({ expanded = true }),
-            ).drawWithCache {
-                val baseline = (size.height - paint.ascent() - paint.descent()) / 2
-                val corner = if (entry.variants.isEmpty()) null else {
-                    val edge = 3.5.dp.toPx()
-                    Path().apply {
-                        moveTo(size.width - edge, size.height)
-                        lineTo(size.width, size.height - edge)
-                        lineTo(size.width, size.height)
-                        close()
-                    }
-                }
-                onDrawBehind {
-                    drawContext.canvas.nativeCanvas.drawText(entry.glyph, center.x, baseline, paint)
-                    if (corner != null) drawPath(corner, marker)
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (expanded) {
-            val emojiStyle = TextStyle(
-                fontFamily = twemoji,
-                fontSize = 34.sp,
-                platformStyle = PlatformTextStyle(emojiSupportMatch = EmojiSupportMatch.None),
-            )
-            DropdownMenu(expanded = true, onDismissRequest = { expanded = false }) {
-                entry.variants.chunked(5).forEach { row ->
-                    Row {
-                        row.forEach { glyph ->
-                            Text(glyph, style = emojiStyle, modifier = Modifier.clickable {
-                                onSelect(glyph)
-                                expanded = false
-                            }.padding(4.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun EmojiSearch(
-    catalog: EmojiCatalog?,
-    recent: RecentEmoji,
-    query: String,
-    onBack: () -> Unit,
-    onKey: (Key) -> Unit,
-) {
-    val paint = rememberEmojiPaint()
-    val entries = remember(catalog, recent, query) {
-        if (catalog == null) emptyList()
-        else if (query.isBlank()) catalog.recent(recent).ifEmpty { catalog.groups[1].orEmpty() }
-        else catalog.search(query)
-    }
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack)
-            Text(stringResource(R.string.emoji_search), Modifier.padding(start = 10.dp))
-        }
-        Column(Modifier.clip(RoundedCornerShape(16.dp)).background(colors.surfaceContainerHighest)) {
-            LazyHorizontalGrid(GridCells.Fixed(2), Modifier.height(104.dp)) {
-                items(entries) { entry ->
-                    EmojiCell(entry, paint, Modifier.width(46.dp)) { onKey(Key.Emoji(it)) }
-                }
-            }
-            Row(Modifier.fillMaxWidth().height(36.dp).background(colors.surfaceVariant).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Search, null, Modifier.size(18.dp))
-                Text(query.ifEmpty { stringResource(R.string.search) }, Modifier.padding(start = 12.dp), maxLines = 1)
             }
         }
     }

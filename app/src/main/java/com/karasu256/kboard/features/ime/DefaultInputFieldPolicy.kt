@@ -1,9 +1,9 @@
-package com.karasu256.kboard
+package com.karasu256.kboard.features.ime
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
-import com.karasu256.kboard.driver.InputCapabilities
-import com.karasu256.kboard.driver.InputFieldPolicy
+import com.karasu256.kboard.data.InputCapabilities
+import com.karasu256.kboard.api.InputFieldPolicy
 
 object DefaultInputFieldPolicy : InputFieldPolicy<EditorInfo> {
     override fun resolve(field: EditorInfo): InputCapabilities {

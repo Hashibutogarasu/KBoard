@@ -1,10 +1,8 @@
-package com.karasu256.kboard
+package com.karasu256.kboard.features.mozc
 
-import com.karasu256.kboard.driver.Edit
-import com.karasu256.kboard.driver.Key
-import com.karasu256.kboard.driver.KeyboardDriver
-import com.karasu256.kboard.driver.Suggestion
-import com.karasu256.kboard.driver.SuggestionDriver
+import com.karasu256.kboard.api.KeyboardDriver
+import com.karasu256.kboard.data.Edit
+import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.mozc.MozcSession
 
 internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
@@ -33,14 +31,4 @@ internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
     override fun previousWord(beforeCursor: String) = session.previousWord(beforeCursor)
 
     override fun close() = session.close()
-}
-
-internal class MozcSuggestionDriver(private val session: MozcSession) : SuggestionDriver {
-    override fun suggestions(composing: String): List<Suggestion> =
-        session.candidates.map { Suggestion(it.id, it.text) }
-
-    override fun select(suggestion: Suggestion): Edit {
-        session.select(suggestion.id)
-        return Edit(session.committed, session.composing)
-    }
 }
