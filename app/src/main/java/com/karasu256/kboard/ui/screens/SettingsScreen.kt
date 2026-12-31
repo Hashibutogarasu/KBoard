@@ -51,6 +51,7 @@ internal data class SettingsItem(
     val iconTint: Color? = null,
     val checked: Boolean? = null,
     val onDelete: (() -> Unit)? = null,
+    val enabled: Boolean = true,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,6 +141,7 @@ internal fun SettingsSection(items: List<SettingsItem>) {
             items.forEach { item ->
                 Surface(
                     onClick = item.onClick,
+                    enabled = item.enabled,
                     shape = RoundedCornerShape(4.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ) {
@@ -156,7 +158,13 @@ internal fun SettingsSection(items: List<SettingsItem>) {
                             )
                         },
                         trailingContent = item.checked?.let { checked ->
-                            { Switch(checked = checked, onCheckedChange = { item.onClick() }) }
+                            {
+                                Switch(
+                                    checked = checked,
+                                    onCheckedChange = { item.onClick() },
+                                    enabled = item.enabled,
+                                )
+                            }
                         } ?: item.onDelete?.let { delete ->
                             {
                                 IconButton(onClick = delete) {

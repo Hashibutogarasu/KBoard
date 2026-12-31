@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Keyboard
@@ -35,6 +36,9 @@ class SettingsActivity : BaseActivity() {
             listOf(
                 SettingsItem(Icons.Outlined.Spellcheck, stringResource(R.string.conversion), {
                     open(ConversionSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.Extension, stringResource(R.string.driver_registry), {
+                    open(DriverRegistryActivity::class.java)
                 }),
                 SettingsItem(Icons.Outlined.Palette, stringResource(R.string.theme), {
                     open(ThemeSettingsActivity::class.java)

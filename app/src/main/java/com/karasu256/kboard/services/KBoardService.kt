@@ -32,6 +32,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.karasu256.kboard.R
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.InputFieldPolicy
+import com.karasu256.kboard.data.ConversionDriver
 import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.features.clipboard.ClipboardHistory
 import com.karasu256.kboard.features.ime.DefaultInputFieldPolicy
@@ -111,7 +112,8 @@ class KBoardService(
                                 onChangeLayout = ::switchToNextKeyboard,
                                 onNumbers = ::openNumbers,
                                 onReturn = if (returnType != null) ::returnFromNumbers else null,
-                                conversion = io.converting && appSettings.keyboard.saved,
+                                conversion = io.converting && appSettings.keyboard.saved &&
+                                    appSettings.drivers.isEnabled(ConversionDriver.Mozc),
                                 onToggleConversion = ::toggleConversion,
                                 composing = io.composing,
                                 suggestions = io.suggestions,
@@ -201,7 +203,8 @@ class KBoardService(
         enterExternalMode()
         val action = ExternalKeyboard.translate(
             event,
-            converting = type == KeyboardType.Japanese && io.converting,
+            converting = type == KeyboardType.Japanese && io.converting &&
+                appSettings.drivers.isEnabled(ConversionDriver.Mozc),
             composing = io.busy,
         ) ?: return super.onKeyDown(keyCode, event)
         when (action) {
@@ -259,7 +262,7 @@ class KBoardService(
     }
 
     private fun toggleConversion() {
-        if (!io.converting) return
+        if (!io.converting || !appSettings.drivers.isEnabled(ConversionDriver.Mozc)) return
         val settings = appSettings.keyboard
         settings.draft = !settings.saved
         settings.save()

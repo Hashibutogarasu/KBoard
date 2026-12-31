@@ -31,6 +31,8 @@ internal class KeyboardIOService(
     private var capabilities = InputCapabilities(allowConversion = false, allowHistory = false)
     private var deletedWord: String? = null
     private var pending = 0
+    private var revision = 0
+    private var precedingText = ""
 
     var started = false
         private set
@@ -67,6 +69,7 @@ internal class KeyboardIOService(
     fun select(suggestion: Suggestion) = dispatch(null) { it.select(suggestion) }
 
     fun finish() {
+        cancelRealTimeConvertion()
         generation++
         started = false
         deletedWord = null
@@ -106,6 +109,7 @@ internal class KeyboardIOService(
     private fun dispatch(fallback: Key?, operation: (KeyboardSession) -> KeyboardResult?) {
         val target = generation
         val connection = inputMethod.currentInputConnection ?: return
+        cancelRealTimeConvertion()
         pending++
         worker.execute {
             var deletion: String? = null
@@ -141,6 +145,9 @@ internal class KeyboardIOService(
         try {
             if (result != null) {
                 if (!apply(result)) return
+                if (fallback is Key.Text || fallback == Key.Backspace || fallback == Key.ModifyKana) {
+                    requestRealTimeConvertion(result.reading)
+                }
             } else if (composing) {
                 finishComposingText()
                 composing = false
@@ -160,12 +167,41 @@ internal class KeyboardIOService(
         }
     }
 
+    private fun requestRealTimeConvertion(reading: String) {
+        if (reading.isEmpty()) return
+        val driver = keyboard.realTimeConvertionDriver ?: return
+        val target = revision
+        driver.convert(reading, precedingText) { converted ->
+            main.post {
+                if (target == revision) dispatchRealTimeConvertion(reading, converted)
+            }
+        }
+    }
+
+    private fun dispatchRealTimeConvertion(reading: String, converted: String) {
+        val target = revision
+        val connection = inputMethod.currentInputConnection ?: return
+        worker.execute {
+            val result = session?.overlay(reading, converted) ?: return@execute
+            main.post {
+                if (target == revision) connection.output(null, result, null)
+            }
+        }
+    }
+
+    private fun cancelRealTimeConvertion() {
+        revision++
+        if (::keyboard.isInitialized) keyboard.realTimeConvertionDriver?.cancel()
+    }
+
     private fun InputConnection.apply(result: KeyboardResult): Boolean {
         val edit = result.edit
         if (edit.replaces.isNotEmpty() && !deleteMatchingSuffix(edit.replaces)) {
             open(keyboard)
             return false
         }
+        if (!composing) precedingText = getTextBeforeCursor(40, 0)?.toString().orEmpty()
+        precedingText = (precedingText + edit.committed).takeLast(40)
         keyboard.output(
             edit,
             commit = { commitText(it, 1) },

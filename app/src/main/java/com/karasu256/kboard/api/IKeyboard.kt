@@ -3,12 +3,14 @@ package com.karasu256.kboard.api
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.InputCapabilities
 import com.karasu256.kboard.data.Key
+import com.karasu256.kboard.realtime.RealTimeConvertionDriver
 import com.karasu256.kboard.data.KeyboardType
 
 interface IKeyboard : AutoCloseable {
     val type: KeyboardType
     val driver: KeyboardDriver?
     val suggestionDriver: SuggestionDriver?
+    val realTimeConvertionDriver: RealTimeConvertionDriver? get() = null
 
     fun open(capabilities: InputCapabilities)
     fun input(key: Key): Edit?

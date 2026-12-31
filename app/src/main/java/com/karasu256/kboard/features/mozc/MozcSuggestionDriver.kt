@@ -7,7 +7,7 @@ import com.karasu256.kboard.mozc.MozcSession
 
 internal class MozcSuggestionDriver(private val session: MozcSession) : SuggestionDriver {
     override fun suggestions(composing: String): List<Suggestion> =
-        session.candidates.map { Suggestion(it.id, it.text) }
+        session.candidates.map { Suggestion(it.id, it.text, it.exact) }
 
     override fun select(suggestion: Suggestion): Edit {
         session.select(suggestion.id)

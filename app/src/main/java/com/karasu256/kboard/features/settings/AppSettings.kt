@@ -23,6 +23,7 @@ internal class AppSettings(context: Context) {
     val keyboard = KeyboardSettingsRepository(preferences)
     val email = EmailSettingsRepository(preferences)
     val conversion = ConversionSettingsRepository(preferences)
+    val drivers = DriverRegistry(preferences)
     val emojiHistory = EmojiHistory(
         read = { preferences.string("recent") },
         write = { preferences.setString("recent", it) },
@@ -32,7 +33,7 @@ internal class AppSettings(context: Context) {
         write = { preferences.setString("recent_symbols", it) },
     )
 
-    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion)
+    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion, drivers)
 
     fun reset() = repositories.forEach(SettingsRepository::reset)
 
