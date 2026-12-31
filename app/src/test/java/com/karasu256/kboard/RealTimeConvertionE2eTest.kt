@@ -9,7 +9,7 @@ import com.karasu256.kboard.features.mozc.MozcDriver
 import com.karasu256.kboard.mozc.MozcFiles
 import com.karasu256.kboard.mozc.MozcSession
 import com.karasu256.kboard.mozc.readKanaModifiers
-import com.karasu256.kboard.realtime.RealTimeConvertionDriver
+import com.karasu256.kboard.realtime.ZenzRealtimeDriver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +19,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 class RealTimeConvertionE2eTest {
-    private val driver = RealTimeConvertionDriver(
+    private val driver = ZenzRealtimeDriver(
         modelFile = { File(System.getProperty("realtime.model")!!) },
         onError = { throw it },
         debounceMillis = 0,

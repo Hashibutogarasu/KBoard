@@ -5,8 +5,8 @@ import android.util.AtomicFile
 import android.util.Log
 import java.io.File
 
-fun RealTimeConvertionDriver(context: Context): RealTimeConvertionDriver =
-    ZenzRealTimeConvertionDriver(
+fun ZenzRealtimeDriver(context: Context): IAIRealtimeDriver =
+    ZenzAIRealtimeDriver(
         model = ZenzModel(modelFile = { copyModel(context) }),
         onError = { Log.w("KBoard", "Real time conversion unavailable", it) },
     )
