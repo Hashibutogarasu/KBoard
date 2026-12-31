@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
@@ -38,6 +39,8 @@ internal fun KeyboardToolbar(
     onSelect: (Suggestion) -> Unit,
     onEmoji: () -> Unit,
     searching: Boolean,
+    onClipboard: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val toolbar = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 2.dp).height(44.dp)
     if (suggestions.isNotEmpty()) {
@@ -70,8 +73,16 @@ internal fun KeyboardToolbar(
             Modifier.clickable(onClick = onEmoji).then(emojiButton),
             tint = if (searching) KBoardTheme.colors.highlightContainerContent else LocalContentColor.current,
         )
-        Icon(Icons.Rounded.ContentPaste, stringResource(R.string.clipboard), icon)
-        Icon(Icons.Rounded.Settings, stringResource(R.string.settings), icon)
+        Icon(
+            Icons.Rounded.ContentPaste,
+            stringResource(R.string.clipboard),
+            Modifier.clip(CircleShape).clickable(onClick = onClipboard).then(icon),
+        )
+        Icon(
+            Icons.Rounded.Settings,
+            stringResource(R.string.settings),
+            Modifier.clip(CircleShape).clickable(onClick = onSettings).then(icon),
+        )
         Icon(
             Icons.Rounded.Mic,
             stringResource(R.string.microphone),

@@ -1,6 +1,8 @@
 package com.karasu256.kboard.services
 
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -31,12 +33,14 @@ import com.karasu256.kboard.R
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.InputFieldPolicy
 import com.karasu256.kboard.data.KeyboardType
+import com.karasu256.kboard.features.clipboard.ClipboardHistory
 import com.karasu256.kboard.features.emoji.EmojiHistory
 import com.karasu256.kboard.features.ime.DefaultInputFieldPolicy
 import com.karasu256.kboard.features.keyboard.ExternalAction
 import com.karasu256.kboard.features.keyboard.ExternalKeyboard
 import com.karasu256.kboard.features.keyboard.registeredKeyboards
 import com.karasu256.kboard.features.settings.appSettings
+import com.karasu256.kboard.ui.activities.SettingsActivity
 import com.karasu256.kboard.ui.components.KeyboardNotice
 import com.karasu256.kboard.ui.screens.ExternalKeyboardOverlay
 import com.karasu256.kboard.ui.screens.KeyboardScreen
@@ -75,8 +79,11 @@ class KBoardService(
         )
     }
 
+    private val clipboard by lazy { ClipboardHistory(getSystemService(ClipboardManager::class.java)) }
+
     override fun onCreate() {
         super.onCreate()
+        clipboard.refresh()
         stateController.performRestore(null)
         typeOf(inputMethods.currentInputMethodSubtype)?.let { type = it }
         connected = ExternalKeyboard.isConnected(resources.configuration)
@@ -118,6 +125,10 @@ class KBoardService(
                                 suggestions = io.suggestions,
                                 recent = io.recent,
                                 recentSymbols = io.recentSymbols,
+                                clips = clipboard.entries,
+                                onClearClips = clipboard::clear,
+                                onDeleteClip = clipboard::remove,
+                                onSettings = ::openSettings,
                                 onKey = io::input,
                                 onSelect = io::select,
                             )
@@ -139,6 +150,7 @@ class KBoardService(
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        clipboard.refresh()
         if (!external || !io.started) io.start(keyboard, fieldPolicy.resolve(info))
     }
 
@@ -242,6 +254,11 @@ class KBoardService(
         switchKeyboard(keyboards[next].type)
     }
 
+    private fun openSettings() {
+        requestHideSelf(0)
+        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
     private fun toggleConversion() {
         if (!io.converting) return
         val settings = appSettings.keyboard
@@ -290,6 +307,7 @@ class KBoardService(
     override fun onDestroy() {
         super.onDestroy()
         io.close()
+        clipboard.close()
         lifecycle.currentState = Lifecycle.State.DESTROYED
     }
 }

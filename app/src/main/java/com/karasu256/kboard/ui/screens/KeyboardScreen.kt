@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
+import com.karasu256.kboard.data.ClipboardEntry
 import com.karasu256.kboard.data.Key as DriverKey
 import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.data.RecentEmoji
@@ -36,7 +37,7 @@ import com.karasu256.kboard.ui.theme.KBoardTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Page { Keys, Emoji, Search, Symbols }
+private enum class Page { Keys, Emoji, Search, Symbols, Clipboard }
 
 @Composable
 internal fun KeyboardScreen(
@@ -52,6 +53,10 @@ internal fun KeyboardScreen(
     conversion: Boolean = false,
     onToggleConversion: () -> Unit = {},
     recentSymbols: RecentEmoji = RecentEmoji(),
+    clips: List<ClipboardEntry> = emptyList(),
+    onClearClips: () -> Unit = {},
+    onSettings: () -> Unit = {},
+    onDeleteClip: (ClipboardEntry) -> Unit = {},
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -108,6 +113,16 @@ internal fun KeyboardScreen(
                 )
                 return@Surface
             }
+            if (page == Page.Clipboard) {
+                ClipboardKeyboard(
+                    entries = clips,
+                    onBack = openKeys,
+                    onClear = onClearClips,
+                    onDelete = onDeleteClip,
+                    onKey = onKey,
+                )
+                return@Surface
+            }
             if (page == Page.Symbols) {
                 SymbolKeyboard(
                     recent = recentSymbols,
@@ -136,6 +151,11 @@ internal fun KeyboardScreen(
                     onSelect = onSelect,
                     onEmoji = openEmoji,
                     searching = searching,
+                    onClipboard = {
+                        query = ""
+                        page = Page.Clipboard
+                    },
+                    onSettings = onSettings,
                 )
                 when (type) {
                     KeyboardType.Japanese -> JapaneseKeyboardScreen(
