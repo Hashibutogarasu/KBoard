@@ -71,6 +71,26 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_karasu256_kboard_shuntiime_ShuntiMod
     return reinterpret_cast<jlong>(handle.release());
 }
 
+extern "C" JNIEXPORT jintArray JNICALL Java_com_karasu256_kboard_shuntiime_ShuntiModel_nativeTokenize(
+    JNIEnv* env, jclass, jlong pointer, jstring reading, jstring text) {
+    auto* handle = reinterpret_cast<Handle*>(pointer);
+    const jsize readingLength = env->GetStringLength(reading);
+    const jsize textLength = env->GetStringLength(text);
+    const size_t capacity = size_t(readingLength) + 1;
+    std::vector<int32_t> ends(capacity), lengths(capacity), leftIds(capacity), rightIds(capacity);
+    const jchar* readingChars = env->GetStringChars(reading, nullptr);
+    const jchar* textChars = env->GetStringChars(text, nullptr);
+    int count = kkc_path_pos(handle->engine, reinterpret_cast<const uint16_t*>(readingChars), readingLength,
+                             reinterpret_cast<const uint16_t*>(textChars), textLength, ends.data(), lengths.data(),
+                             leftIds.data(), rightIds.data(), int(capacity));
+    env->ReleaseStringChars(reading, readingChars);
+    env->ReleaseStringChars(text, textChars);
+    if (count < 0) count = 0;
+    jintArray tokens = env->NewIntArray(count);
+    env->SetIntArrayRegion(tokens, 0, count, reinterpret_cast<const jint*>(leftIds.data()));
+    return tokens;
+}
+
 extern "C" JNIEXPORT jobjectArray JNICALL Java_com_karasu256_kboard_shuntiime_ShuntiModel_nativeConvert(
     JNIEnv* env, jclass, jlong pointer, jstring context, jstring reading, jint maxCandidates) {
     auto* handle = reinterpret_cast<Handle*>(pointer);

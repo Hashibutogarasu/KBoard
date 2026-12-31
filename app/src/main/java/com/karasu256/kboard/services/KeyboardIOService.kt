@@ -46,6 +46,8 @@ internal class KeyboardIOService(
         private set
     var suggestions by mutableStateOf(emptyList<Suggestion>())
         private set
+    var prioritizable by mutableStateOf(false)
+        private set
     var recent by mutableStateOf(RecentEmoji())
         private set
     var recentSymbols by mutableStateOf(RecentEmoji())
@@ -67,6 +69,8 @@ internal class KeyboardIOService(
     fun input(key: Key) = dispatch(key) { it.input(key) }
 
     fun select(suggestion: Suggestion) = dispatch(null) { it.select(suggestion) }
+
+    fun prioritize(suggestion: Suggestion, delta: Int) = dispatch(null) { it.prioritize(suggestion, delta) }
 
     fun finish() {
         cancelRealTimeConvertion()
@@ -209,6 +213,7 @@ internal class KeyboardIOService(
         )
         composing = edit.composing.isNotEmpty()
         suggestions = result.suggestions
+        prioritizable = keyboard.candidatePriority != null
         return true
     }
 

@@ -107,6 +107,15 @@ Java_com_karasu256_kboard_realtime_ZenzModel_nativeLoad(JNIEnv *env, jobject, jb
     return reinterpret_cast<jlong>(engine);
 }
 
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_karasu256_kboard_realtime_ZenzModel_nativeTokenize(JNIEnv *env, jobject, jlong handle, jbyteArray text) {
+    const auto &engine = *reinterpret_cast<Engine *>(handle);
+    const std::vector<llama_token> tokens = tokenize(engine.vocab, toString(env, text));
+    jintArray result = env->NewIntArray(tokens.size());
+    env->SetIntArrayRegion(result, 0, tokens.size(), reinterpret_cast<const jint *>(tokens.data()));
+    return result;
+}
+
 extern "C" JNIEXPORT jlong JNICALL
 Java_com_karasu256_kboard_realtime_ZenzModel_nativeNextTicket(JNIEnv *, jobject, jlong handle) {
     return ++reinterpret_cast<Engine *>(handle)->latest;

@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
@@ -36,6 +37,9 @@ class SettingsActivity : BaseActivity() {
             listOf(
                 SettingsItem(Icons.Outlined.Spellcheck, stringResource(R.string.conversion), {
                     open(ConversionSettingsActivity::class.java)
+                }),
+                SettingsItem(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_conversion), {
+                    open(WeightSettingsActivity::class.java)
                 }),
                 SettingsItem(Icons.Outlined.Extension, stringResource(R.string.driver_registry), {
                     open(DriverRegistryActivity::class.java)

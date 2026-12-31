@@ -19,6 +19,11 @@ internal class ZenzAIRealtimeDriver(
         return model.generate(ticket, prompt(reading, leftContext), maxTokens)
     }
 
+    override fun tokens(reading: String, text: String): List<Int> {
+        model.load()
+        return model.tokenize(text)
+    }
+
     private fun prompt(reading: String, leftContext: String): String {
         val context = leftContext.filterNot { it == '\n' || it == '\r' }.replace(' ', '\u3000')
         return "\uEE02$context\uEE00${toKatakana(reading)}\uEE01"

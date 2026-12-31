@@ -30,6 +30,13 @@ internal class ShuntiModel(
         return nativeConvert(handle, leftContext, reading, maxCandidates).toList()
     }
 
+    @Synchronized
+    fun tokenize(reading: String, text: String): List<Int> {
+        if (reading.isEmpty() || text.isEmpty()) return emptyList()
+        if (handle == 0L) load()
+        return nativeTokenize(handle, reading, text).toList()
+    }
+
     private fun load() {
         System.loadLibrary("shuntiime")
         lex().use { lexAsset ->
@@ -55,6 +62,9 @@ internal class ShuntiModel(
             modelLength: Long,
             threads: Int,
         ): Long
+
+        @JvmStatic
+        external fun nativeTokenize(handle: Long, reading: String, text: String): IntArray
 
         @JvmStatic
         external fun nativeConvert(handle: Long, leftContext: String, reading: String, maxCandidates: Int): Array<String>

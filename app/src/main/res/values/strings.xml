@@ -128,6 +128,16 @@
     <string name="correction_driver">自動変換の修正</string>
     <string name="correction_driver_description">モデルが誤って出した候補を弾き、適切な候補を自動で選ぶようにします。</string>
     <string name="real_time_driver_description">Zenzを使用するため、バッテリー消費が多くなる可能性があります。</string>
+    <string name="raise_priority">優先度を上げる</string>
+    <string name="lower_priority">優先度を下げる</string>
+    <string name="ai_conversion">AI変換</string>
+    <string name="weight_settings">重み設定</string>
+    <string name="weights_empty">重みを設定した単語がありません</string>
+    <string name="model">モデル</string>
+    <string name="reading">読み</string>
+    <string name="weight">重み</string>
+    <string name="word_id">単語ID</string>
+    <string name="tokens">トークン</string>
     <string name="history">履歴</string>
     <string name="emoji_history">絵文字の履歴</string>
     <string name="symbol_history">記号の履歴</string>
