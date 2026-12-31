@@ -1,0 +1,69 @@
+package com.karasu256.kboard.ui.activities
+
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.runtime.Composable
+import com.karasu256.kboard.R
+import com.karasu256.kboard.services.KBoardService
+import com.karasu256.kboard.ui.screens.SettingsItem
+import com.karasu256.kboard.ui.screens.SettingsScreen
+import com.karasu256.kboard.ui.screens.SettingsSection
+
+class SettingsActivity : BaseActivity() {
+    @Composable
+    override fun Content() {
+        val sections = listOf(
+            listOf(
+                SettingsItem(Icons.Outlined.Keyboard, R.string.enable_keyboard, ::openInputMethodSettings),
+                SettingsItem(Icons.Outlined.SwapHoriz, R.string.switch_keyboard, ::showInputMethodPicker),
+                SettingsItem(Icons.Outlined.Language, R.string.language, ::openLanguageSettings),
+            ),
+            listOf(
+                SettingsItem(Icons.Outlined.Palette, R.string.theme, { open(ThemeSettingsActivity::class.java) }),
+            ),
+            listOf(
+                SettingsItem(Icons.Outlined.Tune, R.string.advanced_settings, { open(AdvancedSettingsActivity::class.java) }),
+                SettingsItem(Icons.Outlined.Info, R.string.app_info, ::openAppInfo),
+            ),
+        )
+        SettingsScreen(R.string.app_name) {
+            items(sections) { SettingsSection(it) }
+        }
+    }
+
+    private fun open(activity: Class<out BaseActivity>) {
+        startActivity(Intent(this, activity))
+    }
+
+    private fun openInputMethodSettings() {
+        startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+    }
+
+    private fun showInputMethodPicker() {
+        getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+    }
+
+    private fun openLanguageSettings() {
+        val id = ComponentName(this, KBoardService::class.java).flattenToShortString()
+        startActivity(
+            Intent(Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS).putExtra(Settings.EXTRA_INPUT_METHOD_ID, id)
+        )
+    }
+
+    private fun openAppInfo() {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        )
+    }
+}

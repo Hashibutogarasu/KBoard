@@ -13,10 +13,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
+import com.karasu256.kboard.ui.theme.KBoardTheme
 
 @Composable
 internal fun BackButton(onClick: () -> Unit) {
     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back),
-        Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        Modifier.size(34.dp).clip(CircleShape).background(KBoardTheme.colors.chip)
             .clickable(onClick = onClick).padding(7.dp))
 }

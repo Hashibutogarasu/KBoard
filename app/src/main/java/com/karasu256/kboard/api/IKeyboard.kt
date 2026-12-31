@@ -11,5 +11,6 @@ interface IKeyboard : AutoCloseable {
 
     fun open(allowConversion: Boolean)
     fun input(key: Key): Edit?
+    fun previousWord(beforeCursor: String): String? = driver?.previousWord(beforeCursor)
     fun output(edit: Edit, commit: (String) -> Unit, compose: (String) -> Unit)
 }

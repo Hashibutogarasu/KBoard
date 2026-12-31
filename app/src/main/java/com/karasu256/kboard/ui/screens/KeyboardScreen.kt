@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +47,8 @@ internal fun KeyboardScreen(
     onKey: (DriverKey) -> Unit = {},
     onSelect: (Suggestion) -> Unit = {},
     onChangeLayout: () -> Unit = {},
+    onNumbers: () -> Unit = {},
+    onReturn: (() -> Unit)? = null,
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -71,9 +72,9 @@ internal fun KeyboardScreen(
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Surface(
-            color = if (page == Page.Emoji) MaterialTheme.colorScheme.surfaceContainerLow
-            else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = if (page == Page.Emoji) KBoardTheme.colors.emojiBackground
+            else KBoardTheme.colors.background,
+            contentColor = KBoardTheme.colors.content,
         ) {
             if (page == Page.Emoji) {
                 EmojiKeyboard(
@@ -123,8 +124,15 @@ internal fun KeyboardScreen(
                         input = input,
                         openEmoji = openEmoji,
                         onChangeLayout = onChangeLayout,
+                        onNumbers = onNumbers,
                     )
-                    KeyboardType.UsQwerty -> UsQwertyScreen(onChangeLayout)
+                    KeyboardType.UsQwerty -> UsQwertyScreen(
+                        searching = searching,
+                        input = input,
+                        openEmoji = openEmoji,
+                        onChangeLayout = onChangeLayout,
+                        onReturn = onReturn,
+                    )
                 }
             }
         }

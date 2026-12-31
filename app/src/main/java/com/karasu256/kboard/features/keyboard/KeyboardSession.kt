@@ -11,7 +11,7 @@ class KeyboardSession(private val keyboard: IKeyboard) : AutoCloseable {
 
     fun input(key: Key): KeyboardResult? = keyboard.input(key)?.let(::update)
 
-    fun previousWord(beforeCursor: String): String? = keyboard.driver?.previousWord(beforeCursor)
+    fun previousWord(beforeCursor: String): String? = keyboard.previousWord(beforeCursor)
 
     fun select(suggestion: Suggestion): KeyboardResult? {
         if (suggestions.none { it === suggestion }) return null

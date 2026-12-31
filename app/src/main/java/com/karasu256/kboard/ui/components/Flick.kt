@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.karasu256.kboard.ui.theme.KBoardTheme
 import kotlin.math.abs
 
 internal enum class FlickDirection(val x: Int, val y: Int) {
@@ -49,7 +49,7 @@ internal fun Modifier.trackFlick(
         val down = awaitFirstDown()
         down.consume()
         onChange(FlickDirection.Center)
-        var deadline = if (hold || backspace) down.uptimeMillis + viewConfiguration.longPressTimeoutMillis else null
+        var deadline = if (hold || backspace)down.uptimeMillis+ viewConfiguration.longPressTimeoutMillis else null
         var held = false
         var swiped = false
         try {
@@ -93,11 +93,11 @@ internal fun Modifier.trackFlick(
 
 internal fun Modifier.keyHighlight(
     direction: FlickDirection?,
-    foreground: Color,
+    overlay: Color,
     highlight: Color,
 ) = drawBehind {
     if (direction == null) return@drawBehind
-    drawRect(foreground, alpha = 0.1f)
+    drawRect(overlay)
     val triangle = Path()
     triangle.moveTo(center.x, center.y)
     when (direction) {
@@ -137,8 +137,8 @@ internal fun FlickPreview(labels: String, direction: FlickDirection) {
         Surface(
             modifier = Modifier.padding(shadowPadding).size(diameter),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = KBoardTheme.colors.popup,
+            contentColor = KBoardTheme.colors.popupContent,
             shadowElevation = 6.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
