@@ -22,6 +22,28 @@
 
     <string name="menu">メニュー</string>
     <string name="emoji">絵文字</string>
+    <string name="emoji_search">絵文字を検索</string>
+    <string name="search">検索</string>
+    <string name="back">戻る</string>
+    <string name="kana_keyboard">あいう</string>
+    <string name="emoticons" translatable="false">:-)</string>
+    <string name="stickers">ステッカー</string>
+    <string name="symbols">記号</string>
+    <string name="gif" translatable="false">GIF</string>
+    <string-array name="emoji_categories">
+        <item>最近使った絵文字</item>
+        <item>顔文字、気分</item>
+        <item>人、体</item>
+        <item>動物、自然</item>
+        <item>食べ物、飲み物</item>
+        <item>旅行、場所</item>
+        <item>アクティビティ</item>
+        <item>物</item>
+        <item>記号</item>
+        <item>旗</item>
+    </string-array>
+    <string name="modify_kana">小゛゜</string>
+    <string name="convert">変換</string>
     <string name="clipboard">クリップボード</string>
     <string name="settings">設定</string>
     <string name="microphone">マイク</string>

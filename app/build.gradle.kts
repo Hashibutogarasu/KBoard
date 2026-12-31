@@ -5,6 +5,9 @@ plugins {
 
 android {
     namespace = "com.karasu256.kboard"
+    sourceSets.named("main") {
+        kotlin.srcDir("src/commonMain/kotlin")
+    }
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -37,6 +40,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":modules:Mozc"))
+    implementation(project(":modules:Twemoji"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)

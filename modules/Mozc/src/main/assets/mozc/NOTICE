@@ -1,0 +1,10 @@
+Mozc
+https://github.com/google/mozc/tree/25fd28cbbb2eed7094ec66fccd927d179d956277
+
+Android native libraries, mozc.data and protocol definitions
+https://github.com/rigmendesu/mozc-android-build/actions/runs/38427510646
+
+flick.tsv
+https://github.com/google/mozc/blob/25fd28cbbb2eed7094ec66fccd927d179d956277/src/data/preedit/flick-hiragana.tsv
+
+See LICENSE, credits_en.html and dictionary_oss_README.txt in this directory.
