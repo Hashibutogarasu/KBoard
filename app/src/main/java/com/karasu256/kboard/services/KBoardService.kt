@@ -65,16 +65,16 @@ class KBoardService(
     private val external get() = connected || typed
     private val consumedKeys = mutableSetOf<Int>()
     private val io by lazy {
-        val preferences = getSharedPreferences("emoji", MODE_PRIVATE)
+        val preferences = appSettings.preferences
         KeyboardIOService(
             inputMethod = this,
             history = EmojiHistory(
-                read = { preferences.getString("recent", null) },
-                write = { preferences.edit().putString("recent", it).apply() },
+                read = { preferences.string("recent") },
+                write = { preferences.setString("recent", it) },
             ),
             symbolHistory = EmojiHistory(
-                read = { preferences.getString("recent_symbols", null) },
-                write = { preferences.edit().putString("recent_symbols", it).apply() },
+                read = { preferences.string("recent_symbols") },
+                write = { preferences.setString("recent_symbols", it) },
             ),
         )
     }

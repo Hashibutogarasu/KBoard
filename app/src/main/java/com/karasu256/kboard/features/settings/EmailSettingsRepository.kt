@@ -1,20 +1,20 @@
 package com.karasu256.kboard.features.settings
 
-import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.karasu256.kboard.data.EmailSettings
+import com.karasu256.kboard.features.storage.PreferenceRepository
 
 internal class EmailSettingsRepository(
-    private val preferences: SharedPreferences,
+    private val preferences: PreferenceRepository,
     private val enabledKey: String = "email_suggestions",
     private val addressesKey: String = "addresses",
 ) : SettingsRepository {
     var saved by mutableStateOf(
         EmailSettings(
-            enabled = preferences.getBoolean(enabledKey, false),
-            addresses = preferences.getStringSet(addressesKey, null).orEmpty().toSet(),
+            enabled = preferences.boolean(enabledKey) ?: false,
+            addresses = preferences.strings(addressesKey).orEmpty(),
         )
     )
         private set
@@ -23,8 +23,8 @@ internal class EmailSettingsRepository(
     override val hasUnsavedChanges get() = draft != saved
 
     override fun save() {
-        preferences.edit().putBoolean(enabledKey, draft.enabled)
-            .putStringSet(addressesKey, draft.addresses).apply()
+        preferences.setBoolean(enabledKey, draft.enabled)
+        preferences.setStrings(addressesKey, draft.addresses)
         saved = draft
     }
 
