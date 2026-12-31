@@ -34,7 +34,6 @@ import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.InputFieldPolicy
 import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.features.clipboard.ClipboardHistory
-import com.karasu256.kboard.features.emoji.EmojiHistory
 import com.karasu256.kboard.features.ime.DefaultInputFieldPolicy
 import com.karasu256.kboard.features.keyboard.ExternalAction
 import com.karasu256.kboard.features.keyboard.ExternalKeyboard
@@ -65,17 +64,10 @@ class KBoardService(
     private val external get() = connected || typed
     private val consumedKeys = mutableSetOf<Int>()
     private val io by lazy {
-        val preferences = appSettings.preferences
         KeyboardIOService(
             inputMethod = this,
-            history = EmojiHistory(
-                read = { preferences.string("recent") },
-                write = { preferences.setString("recent", it) },
-            ),
-            symbolHistory = EmojiHistory(
-                read = { preferences.string("recent_symbols") },
-                write = { preferences.setString("recent_symbols", it) },
-            ),
+            history = appSettings.emojiHistory,
+            symbolHistory = appSettings.symbolHistory,
         )
     }
 
