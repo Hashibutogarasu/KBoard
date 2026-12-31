@@ -101,11 +101,11 @@ class KBoardService(
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.changes.any { it.changedToDownIgnoreConsumed() }) conversionNotice = null
+                            if (event.changes.any { it.changedToDownIgnoreConsumed() }) conversionNotice =
+                                null
                         }
                     }
-                }
-            ) {
+                }) {
                 key(io.generation) {
                     KBoardTheme {
                         if (external) {
@@ -136,7 +136,9 @@ class KBoardService(
                     }
                 }
                 KBoardTheme {
-                    KeyboardNotice(conversionNotice?.let { englishConversionText(it) }) { conversionNotice = null }
+                    KeyboardNotice(conversionNotice?.let { englishConversionText(it) }) {
+                        conversionNotice = null
+                    }
                 }
             }
         }
@@ -198,7 +200,8 @@ class KBoardService(
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         conversionNotice = null
-        val editing = currentInputStarted && currentInputEditorInfo?.inputType != InputType.TYPE_NULL
+        val editing =
+            currentInputStarted && currentInputEditorInfo?.inputType != InputType.TYPE_NULL
         if (!editing || !ExternalKeyboard.isHardwareKey(event)) {
             if (external && keyCode == KeyEvent.KEYCODE_BACK) return false
             return super.onKeyDown(keyCode, event)
@@ -256,7 +259,11 @@ class KBoardService(
 
     private fun openSettings() {
         requestHideSelf(0)
-        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(
+            Intent(
+                this, SettingsActivity::class.java
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 
     private fun toggleConversion() {

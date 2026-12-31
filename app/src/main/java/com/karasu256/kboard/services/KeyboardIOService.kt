@@ -112,7 +112,9 @@ internal class KeyboardIOService(
             val result = try {
                 session?.let { active ->
                     val result = operation(active)
-                    if (fallback == Key.DeleteWord && result == null && connection.getSelectedText(0).isNullOrEmpty()) {
+                    if (fallback == Key.DeleteWord && result == null && connection.getSelectedText(0)
+                            .isNullOrEmpty()
+                    ) {
                         val before = connection.getTextBeforeCursor(256, 0)?.toString().orEmpty()
                         deletion = active.previousWord(before)
                     }
@@ -200,10 +202,12 @@ internal class KeyboardIOService(
                     deletedWord = deletion
                 }
             }
+
             Key.Undo -> {
                 if (restore != null) commitText(restore, 1)
                 else performContextMenuAction(android.R.id.undo)
             }
+
             Key.Space -> inputMethod.sendKeyChar(' ')
             Key.Enter -> inputMethod.sendKeyChar('\n')
             Key.Left -> inputMethod.sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.karasu256.kboard.R
 import com.karasu256.kboard.features.settings.SettingsRepository
@@ -44,10 +46,11 @@ import com.karasu256.kboard.ui.components.ConfirmDialog
 
 internal data class SettingsItem(
     val icon: ImageVector,
-    @param:StringRes val label: Int,
+    val label: String,
     val onClick: () -> Unit,
     val iconTint: Color? = null,
     val checked: Boolean? = null,
+    val onDelete: (() -> Unit)? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,8 +96,7 @@ internal fun SettingsScreen(
                     if (onBack != null) {
                         IconButton(onClick = { if (unsaved) discarding = true else onBack() }) {
                             Icon(
-                                Icons.AutoMirrored.Rounded.ArrowBack,
-                                stringResource(R.string.back)
+                                Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)
                             )
                         }
                     }
@@ -143,16 +145,24 @@ internal fun SettingsSection(items: List<SettingsItem>) {
                 ) {
                     ListItem(
                         modifier = Modifier.heightIn(min = 72.dp),
-                        headlineContent = { Text(stringResource(item.label)) },
+                        headlineContent = {
+                            Text(
+                                item.label, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         leadingContent = {
                             Icon(
-                                item.icon,
-                                null,
-                                tint = item.iconTint ?: LocalContentColor.current
+                                item.icon, null, tint = item.iconTint ?: LocalContentColor.current
                             )
                         },
                         trailingContent = item.checked?.let { checked ->
                             { Switch(checked = checked, onCheckedChange = { item.onClick() }) }
+                        } ?: item.onDelete?.let { delete ->
+                            {
+                                IconButton(onClick = delete) {
+                                    Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
+                                }
+                            }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     )

@@ -22,6 +22,7 @@ internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
                 if (!session.undo()) return null
                 return Edit(session.committed, session.composing, replaces = committed)
             }
+
             Key.ModifyKana -> session.modifyKana()
             Key.Space -> session.convert()
             Key.Enter, Key.Left, Key.Right -> session.submit()

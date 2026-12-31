@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 
 internal class KeyboardSettingsRepository(
     private val preferences: SharedPreferences,
@@ -16,7 +17,7 @@ internal class KeyboardSettingsRepository(
     override val hasUnsavedChanges get() = draft != saved
 
     override fun save() {
-        preferences.edit().putBoolean(conversionKey, draft).apply()
+        preferences.edit { putBoolean(conversionKey, draft) }
         saved = draft
     }
 

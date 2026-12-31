@@ -24,12 +24,10 @@ internal class ClipboardHistory(
 
     fun refresh() {
         val clip = clipboard.primaryClip ?: return
-        val sensitive = clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
-        val added = (0 until clip.itemCount)
-            .mapNotNull { clip.getItemAt(it).text?.toString() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-            .map { ClipboardEntry(it, sensitive) }
+        val sensitive =
+            clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+        val added = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).text?.toString() }
+            .filter { it.isNotEmpty() }.distinct().map { ClipboardEntry(it, sensitive) }
         if (added.isEmpty()) return
         val texts = added.map { it.text }.toSet()
         entries = (added + entries.filterNot { it.text in texts }).take(limit)
