@@ -9,6 +9,7 @@ import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.data.KeyboardType
 
 class JapaneseKeyboard(
+    private val spaceReplacement: () -> String?,
     private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
 ) : IKeyboard {
     override val type = KeyboardType.Japanese
@@ -27,7 +28,10 @@ class JapaneseKeyboard(
 
     override fun input(key: Key): Edit? {
         val active = driver
-        if (active != null) return active.input(key)
+        if (active != null) {
+            return active.input(key)
+                ?: if (key == Key.Space) spaceReplacement()?.let { Edit(it, "") } else null
+        }
         return if (key is Key.Text) Edit(key.value, "") else null
     }
 

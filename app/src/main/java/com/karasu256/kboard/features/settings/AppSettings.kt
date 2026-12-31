@@ -12,7 +12,10 @@ internal class AppSettings(context: Context) {
     val email =
         EmailSettingsRepository(context.getSharedPreferences("conversion", Context.MODE_PRIVATE))
 
-    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email)
+    val conversion =
+        ConversionSettingsRepository(context.getSharedPreferences("conversion_options", Context.MODE_PRIVATE))
+
+    private val repositories: List<SettingsRepository> = listOf(theme, keyboard, email, conversion)
 
     fun reset() = repositories.forEach(SettingsRepository::reset)
 }
