@@ -41,6 +41,8 @@ internal fun UsQwertyScreen(
     openEmoji: () -> Unit,
     onChangeLayout: () -> Unit,
     onReturn: (() -> Unit)? = null,
+    conversion: Boolean = false,
+    onToggleConversion: () -> Unit = {},
 ) {
     var page by remember(onReturn != null) {
         mutableStateOf(if (onReturn != null) UsPage.Numbers else UsPage.Letters)
@@ -79,7 +81,7 @@ internal fun UsQwertyScreen(
                 if (inset) Spacer(Modifier.weight(0.425f))
                 if (row == 2) {
                     when (page) {
-                        UsPage.Letters -> ShiftKey(shift, wideKey, onShift)
+                        UsPage.Letters -> ShiftKey(shift, wideKey, conversion, onToggleConversion, onShift)
                         UsPage.Numbers -> ModeKey(stringResource(R.string.symbols_label), wideKey) {
                             page = UsPage.Symbols
                         }

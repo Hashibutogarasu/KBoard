@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -44,12 +45,14 @@ internal fun RowScope.KeyboardKey(
     onSwipeLeft: (() -> Unit)? = null,
     onRelease: (() -> Unit)? = null,
     menu: List<PopupItem> = emptyList(),
+    onLongPress: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = KBoardTheme.colors
     var direction by remember { mutableStateOf<FlickDirection?>(null) }
     val menuState = rememberKeyMenuState()
     val menuItems by rememberUpdatedState(menu)
+    val longPress by rememberUpdatedState(onLongPress)
     val release by rememberUpdatedState<(FlickDirection) -> Unit> { selected ->
         if (selected == FlickDirection.Left && onSwipeLeft != null) {
             onSwipeLeft()
@@ -67,7 +70,8 @@ internal fun RowScope.KeyboardKey(
                     Modifier.trackFlick(
                         hasGuide = flickLabels != null,
                         backspace = onSwipeLeft != null,
-                        hold = hold,
+                        hold = hold || onLongPress != null,
+                        onHold = { longPress?.invoke() ?: release(FlickDirection.Center) },
                         onRelease = { release(it) },
                         onChange = { direction = it },
                     )
@@ -81,6 +85,12 @@ internal fun RowScope.KeyboardKey(
                 }
             )
             .semantics {
+                if (onLongPress != null) {
+                    onLongClick {
+                        longPress?.invoke()
+                        true
+                    }
+                }
                 if (onText != null || onRelease != null) {
                     onClick {
                         release(FlickDirection.Center)

@@ -7,12 +7,13 @@ import com.karasu256.kboard.mozc.MozcSession
 
 internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
     override fun input(key: Key): Edit? {
-        if (key !is Key.Text && key != Key.Undo && session.composing.isEmpty()) {
+        if (key !is Key.Text && key !is Key.Roman && key != Key.Undo && session.composing.isEmpty()) {
             if (session.committed.isNotEmpty()) session.cancel()
             return null
         }
         when (key) {
             is Key.Text -> session.type(key.value)
+            is Key.Roman -> session.typeRoman(key.value.single())
             is Key.Emoji -> session.submit()
             Key.Backspace -> session.backspace()
             Key.DeleteWord -> session.cancel()

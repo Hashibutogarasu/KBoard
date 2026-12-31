@@ -29,6 +29,13 @@ internal class KeyboardIOService(
     private lateinit var keyboard: IKeyboard
     private var capabilities = InputCapabilities(allowConversion = false, allowHistory = false)
     private var deletedWord: String? = null
+    private var pending = 0
+
+    var started = false
+        private set
+    var converting by mutableStateOf(false)
+        private set
+    val busy get() = composing || pending > 0
 
     var generation by mutableStateOf(0)
         private set
@@ -41,6 +48,7 @@ internal class KeyboardIOService(
 
     fun start(keyboard: IKeyboard, capabilities: InputCapabilities) {
         this.capabilities = capabilities
+        converting = capabilities.allowConversion
         recent = if (capabilities.allowHistory) history.recent else RecentEmoji()
         open(keyboard)
     }
@@ -56,6 +64,7 @@ internal class KeyboardIOService(
 
     fun finish() {
         generation++
+        started = false
         deletedWord = null
         suggestions = emptyList()
         composing = false
@@ -70,10 +79,11 @@ internal class KeyboardIOService(
     private fun open(next: IKeyboard) {
         finish()
         keyboard = next
-        val convert = capabilities.allowConversion
+        started = true
+        val field = capabilities
         worker.execute {
             try {
-                next.open(convert)
+                next.open(field)
             } catch (error: LinkageError) {
                 Log.w("KBoard", "Keyboard driver unavailable on this device", error)
             } catch (error: Exception) {
@@ -92,6 +102,7 @@ internal class KeyboardIOService(
     private fun dispatch(fallback: Key?, operation: (KeyboardSession) -> KeyboardResult?) {
         val target = generation
         val connection = inputMethod.currentInputConnection ?: return
+        pending++
         worker.execute {
             var deletion: String? = null
             val result = try {
@@ -109,6 +120,7 @@ internal class KeyboardIOService(
                 null
             }
             main.post {
+                pending--
                 if (target == generation) connection.output(fallback, result, deletion)
             }
         }
@@ -164,6 +176,7 @@ internal class KeyboardIOService(
     private fun InputConnection.sendFallback(key: Key?, deletion: String?, restore: String?) {
         when (key) {
             is Key.Text -> commitText(key.value, 1)
+            is Key.Roman -> commitText(key.value, 1)
             Key.Backspace -> inputMethod.sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             Key.DeleteWord -> {
                 if (!getSelectedText(0).isNullOrEmpty()) {

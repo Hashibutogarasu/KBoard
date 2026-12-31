@@ -18,6 +18,11 @@ object DefaultInputFieldPolicy : InputFieldPolicy<EditorInfo> {
         return InputCapabilities(
             allowConversion = isText && !password,
             allowHistory = isText && !password && allowLearning,
+            emailField = isText && when (field.inputType and InputType.TYPE_MASK_VARIATION) {
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> true
+                else -> false
+            },
         )
     }
 }

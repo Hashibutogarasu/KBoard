@@ -4,6 +4,7 @@ import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.KeyboardDriver
 import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
+import com.karasu256.kboard.data.InputCapabilities
 import com.karasu256.kboard.data.Key
 import com.karasu256.kboard.data.KeyboardType
 
@@ -16,8 +17,8 @@ class JapaneseKeyboard(
     override var suggestionDriver: SuggestionDriver? = null
         private set
 
-    override fun open(allowConversion: Boolean) {
-        if (!allowConversion) return
+    override fun open(capabilities: InputCapabilities) {
+        if (!capabilities.allowConversion) return
         check(driver == null)
         val (keyboard, suggestions) = connect()
         driver = keyboard

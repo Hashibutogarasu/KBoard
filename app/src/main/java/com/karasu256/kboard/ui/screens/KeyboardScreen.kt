@@ -49,6 +49,8 @@ internal fun KeyboardScreen(
     onChangeLayout: () -> Unit = {},
     onNumbers: () -> Unit = {},
     onReturn: (() -> Unit)? = null,
+    conversion: Boolean = false,
+    onToggleConversion: () -> Unit = {},
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -132,6 +134,8 @@ internal fun KeyboardScreen(
                         openEmoji = openEmoji,
                         onChangeLayout = onChangeLayout,
                         onReturn = onReturn,
+                        conversion = conversion,
+                        onToggleConversion = onToggleConversion,
                     )
                 }
             }

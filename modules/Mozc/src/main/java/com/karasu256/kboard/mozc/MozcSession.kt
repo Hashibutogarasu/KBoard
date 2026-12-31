@@ -13,7 +13,7 @@ import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Request
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.SessionCommand
 import java.io.File
 
-class MozcSession(context: Context) : AutoCloseable {
+class MozcSession(context: Context, private val alphabet: Boolean = false) : AutoCloseable {
     data class Candidate(val id: Int, val text: String)
 
     private var id = 0L
@@ -40,6 +40,11 @@ class MozcSession(context: Context) : AutoCloseable {
                     .setMixedConversion(true)
                     .setEmojiRewriterCapability(Request.RewriterCapability.ALL_VALUE)
                     .setIsIncognitoMode(true)
+                    .apply {
+                        if (alphabet) {
+                            setSpecialRomanjiTable(Request.SpecialRomanjiTable.QWERTY_MOBILE_TO_HALFWIDTHASCII)
+                        }
+                    }
                     .build()
             }
         } catch (e: Exception) {
@@ -52,6 +57,8 @@ class MozcSession(context: Context) : AutoCloseable {
         keyString = text
         inputStyle = KeyEvent.InputStyle.AS_IS
     }
+
+    fun typeRoman(character: Char) = press { keyCode = character.code }
 
     fun modifyKana() {
         if (output.preedit.hasHighlightedPosition()) return
@@ -138,7 +145,7 @@ class MozcSession(context: Context) : AutoCloseable {
         output = send(Input.CommandType.SEND_KEY) {
             key = KeyEvent.newBuilder()
                 .setActivated(true)
-                .setMode(CompositionMode.HIRAGANA)
+                .setMode(if (alphabet) CompositionMode.HALF_ASCII else CompositionMode.HIRAGANA)
                 .apply(configure)
                 .build()
         }
