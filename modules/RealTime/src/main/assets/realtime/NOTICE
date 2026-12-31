@@ -1,0 +1,8 @@
+zenz-v3.2-xsmall (ggml-model-Q5_K_M.gguf)
+Copyright Miwa-Keita
+Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+https://huggingface.co/Miwa-Keita/zenz-v3.2-xsmall-gguf
+
+llama.cpp (azooKey fork)
+Licensed under the MIT License
+https://github.com/azooKey/llama.cpp

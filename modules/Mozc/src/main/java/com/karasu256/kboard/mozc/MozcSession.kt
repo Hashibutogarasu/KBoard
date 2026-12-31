@@ -14,7 +14,7 @@ import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.SessionComma
 import java.io.File
 
 class MozcSession(context: Context, private val alphabet: Boolean = false) : AutoCloseable {
-    data class Candidate(val id: Int, val text: String)
+    data class Candidate(val id: Int, val text: String, val exact: Boolean)
 
     private var id = 0L
     private var output = Output.getDefaultInstance()
@@ -24,7 +24,7 @@ class MozcSession(context: Context, private val alphabet: Boolean = false) : Aut
     val candidates: List<Candidate>
         get() = output.allCandidateWords.candidatesList
             .filter { it.hasId() && it.value.isNotEmpty() }
-            .map { Candidate(it.id, it.value) }
+            .map { Candidate(it.id, it.value, exact = !it.hasKey() || it.key == composing) }
 
     init {
         load(context.applicationContext)
@@ -193,11 +193,7 @@ class MozcSession(context: Context, private val alphabet: Boolean = false) : Aut
             check(MozcJni.initialize())
             check(MozcJni.onPostLoad(profile.absolutePath, dictionary.absolutePath))
             check(MozcJni.getDataVersion().isNotEmpty())
-            kanaModifiers = context.assets.open("mozc/flick.tsv").bufferedReader().useLines { lines ->
-                lines.map { it.split('\t') }
-                    .filter { it[0].length == 2 && it[0].endsWith('*') && it[2].isNotEmpty() }
-                    .associate { it[0].first() to it[2] }
-            }
+            kanaModifiers = loadKanaModifiers(context)
         }
     }
 }

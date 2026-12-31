@@ -2,6 +2,7 @@ package com.karasu256.kboard.features.keyboard
 
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.KeyboardDriver
+import com.karasu256.kboard.realtime.RealTimeConvertionDriver
 import com.karasu256.kboard.api.SuggestionDriver
 import com.karasu256.kboard.data.Edit
 import com.karasu256.kboard.data.InputCapabilities
@@ -10,13 +11,16 @@ import com.karasu256.kboard.data.KeyboardType
 
 class JapaneseKeyboard(
     private val spaceReplacement: () -> String?,
-    private val connect: () -> Pair<KeyboardDriver, SuggestionDriver>,
+    private val realTime: () -> RealTimeConvertionDriver?,
+    private val connect: () -> Pair<KeyboardDriver, SuggestionDriver?>,
 ) : IKeyboard {
     override val type = KeyboardType.Japanese
     override var driver: KeyboardDriver? = null
         private set
     override var suggestionDriver: SuggestionDriver? = null
         private set
+
+    override val realTimeConvertionDriver get() = if (driver != null) realTime() else null
 
     override fun open(capabilities: InputCapabilities) {
         if (!capabilities.allowConversion) return
@@ -44,6 +48,7 @@ class JapaneseKeyboard(
         val active = driver
         driver = null
         suggestionDriver = null
+        realTime()?.cancel()
         active?.close()
     }
 }

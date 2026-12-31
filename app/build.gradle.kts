@@ -42,6 +42,7 @@ android {
 dependencies {
     implementation(project(":modules:Mozc"))
     implementation(project(":modules:Twemoji"))
+    implementation(project(":modules:RealTime"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
