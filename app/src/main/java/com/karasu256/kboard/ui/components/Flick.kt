@@ -1,4 +1,4 @@
-package com.karasu256.kboard
+package com.karasu256.kboard.ui.components
 
 import android.os.SystemClock
 import androidx.compose.foundation.gestures.awaitEachGesture

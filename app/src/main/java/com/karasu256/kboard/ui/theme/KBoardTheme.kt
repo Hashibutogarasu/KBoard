@@ -1,4 +1,4 @@
-package com.karasu256.kboard
+package com.karasu256.kboard.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColors = darkColorScheme(
+private fun darkColors() = darkColorScheme(
     primary = Color(0xFFFFB96A),
     surfaceContainer = Color(0xFF211F20),
     surfaceContainerHighest = Color(0xFF393738),
@@ -22,7 +22,7 @@ private val DarkColors = darkColorScheme(
     onSecondaryContainer = Color(0xFFFFDFC4),
 )
 
-private val LightColors = lightColorScheme(
+private fun lightColors() = lightColorScheme(
     primary = Color(0xFF865319),
     surfaceContainer = Color(0xFFF5EFEA),
     surfaceContainerHighest = Color.White,
@@ -39,7 +39,7 @@ internal fun KBoardTheme(content: @Composable () -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else {
-            if (dark) DarkColors else LightColors
+            if (dark) darkColors() else lightColors()
         }
     }
     MaterialTheme(colorScheme = colors, content = content)

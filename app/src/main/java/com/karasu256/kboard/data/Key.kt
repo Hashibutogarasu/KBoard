@@ -1,4 +1,4 @@
-package com.karasu256.kboard.driver
+package com.karasu256.kboard.data
 
 sealed interface Key {
     data class Text(val value: String) : Key
@@ -11,11 +11,4 @@ sealed interface Key {
     data object ModifyKana : Key
     data object Left : Key
     data object Right : Key
-}
-
-data class Edit(val committed: String, val composing: String, val replaces: String = "")
-
-interface KeyboardDriver : AutoCloseable {
-    fun input(key: Key): Edit?
-    fun previousWord(beforeCursor: String): String?
 }

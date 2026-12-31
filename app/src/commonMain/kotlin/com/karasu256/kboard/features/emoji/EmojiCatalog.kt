@@ -1,11 +1,7 @@
-package com.karasu256.kboard.emoji
+package com.karasu256.kboard.features.emoji
 
-data class Emoji(
-    val glyph: String,
-    val name: String,
-    val keywords: String,
-    val variants: List<String>,
-)
+import com.karasu256.kboard.data.Emoji
+import com.karasu256.kboard.data.RecentEmoji
 
 class EmojiCatalog(lines: Sequence<String>) {
     val groups = lines.filter(String::isNotBlank).map { it.split('\t') }.groupBy(

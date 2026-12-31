@@ -1,6 +1,7 @@
-package com.karasu256.kboard.driver
+package com.karasu256.kboard.api
 
-data class Suggestion(val id: Int, val text: String)
+import com.karasu256.kboard.data.Suggestion
+import com.karasu256.kboard.data.Edit
 
 interface SuggestionDriver {
     fun suggestions(composing: String): List<Suggestion>

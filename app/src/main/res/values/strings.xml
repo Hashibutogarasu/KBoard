@@ -1,6 +1,16 @@
 <resources>
     <string name="app_name">KBoard</string>
     <string name="japanese">日本語</string>
+    <string-array name="us_qwerty_rows" translatable="false">
+        <item>qwertyuiop</item>
+        <item>asdfghjkl</item>
+        <item>zxcvbnm</item>
+    </string-array>
+    <string name="us_digits" translatable="false">1234567890</string>
+    <string name="english" translatable="false">English</string>
+    <string name="comma" translatable="false">,</string>
+    <string name="period" translatable="false">.</string>
+    <string name="shift">シフト</string>
 
     <string-array name="kana_flick_labels" translatable="false">
         <item>あいうえお</item>
