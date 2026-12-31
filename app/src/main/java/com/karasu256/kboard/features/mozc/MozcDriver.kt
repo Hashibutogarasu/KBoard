@@ -14,7 +14,7 @@ internal class MozcDriver(private val session: MozcSession) : KeyboardDriver {
         when (key) {
             is Key.Text -> session.type(key.value)
             is Key.Roman -> session.typeRoman(key.value.single())
-            is Key.Emoji -> session.submit()
+            is Key.Emoji, is Key.Symbol -> session.submit()
             Key.Backspace -> session.backspace()
             Key.DeleteWord -> session.cancel()
             Key.Undo -> {

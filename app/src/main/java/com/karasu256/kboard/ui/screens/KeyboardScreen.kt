@@ -36,7 +36,7 @@ import com.karasu256.kboard.ui.theme.KBoardTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Page { Keys, Emoji, Search }
+private enum class Page { Keys, Emoji, Search, Symbols }
 
 @Composable
 internal fun KeyboardScreen(
@@ -51,6 +51,7 @@ internal fun KeyboardScreen(
     onReturn: (() -> Unit)? = null,
     conversion: Boolean = false,
     onToggleConversion: () -> Unit = {},
+    recentSymbols: RecentEmoji = RecentEmoji(),
 ) {
     var page by remember { mutableStateOf(Page.Keys) }
     var query by remember { mutableStateOf("") }
@@ -72,9 +73,19 @@ internal fun KeyboardScreen(
             else -> Unit
         }
     }
+    val keyboardLabel = stringResource(
+        when (type) {
+            KeyboardType.Japanese -> R.string.kana_keyboard
+            KeyboardType.UsQwerty -> R.string.english
+        }
+    )
+    val openKeys = {
+        query = ""
+        page = Page.Keys
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Surface(
-            color = if (page == Page.Emoji) KBoardTheme.colors.emojiBackground
+            color = if (page == Page.Emoji || page == Page.Symbols) KBoardTheme.colors.emojiBackground
             else KBoardTheme.colors.background,
             contentColor = KBoardTheme.colors.content,
         ) {
@@ -87,16 +98,23 @@ internal fun KeyboardScreen(
                     onBack = {
                         if (query.isEmpty()) page = Page.Keys else query = ""
                     },
-                    keyboardLabel = stringResource(
-                        when (type) {
-                            KeyboardType.Japanese -> R.string.kana_keyboard
-                            KeyboardType.UsQwerty -> R.string.english
-                        }
-                    ),
-                    onKeyboard = {
+                    keyboardLabel = keyboardLabel,
+                    onKeyboard = openKeys,
+                    onSymbols = {
                         query = ""
-                        page = Page.Keys
+                        page = Page.Symbols
                     },
+                    onKey = onKey,
+                )
+                return@Surface
+            }
+            if (page == Page.Symbols) {
+                SymbolKeyboard(
+                    recent = recentSymbols,
+                    onBack = openEmoji,
+                    keyboardLabel = keyboardLabel,
+                    onKeyboard = openKeys,
+                    onEmoji = openEmoji,
                     onKey = onKey,
                 )
                 return@Surface

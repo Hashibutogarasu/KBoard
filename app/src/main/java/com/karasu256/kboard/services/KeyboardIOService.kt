@@ -22,6 +22,7 @@ import java.util.concurrent.Executors
 internal class KeyboardIOService(
     private val inputMethod: InputMethodService,
     private val history: EmojiHistory,
+    private val symbolHistory: EmojiHistory,
 ) : AutoCloseable {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -45,11 +46,14 @@ internal class KeyboardIOService(
         private set
     var recent by mutableStateOf(RecentEmoji())
         private set
+    var recentSymbols by mutableStateOf(RecentEmoji())
+        private set
 
     fun start(keyboard: IKeyboard, capabilities: InputCapabilities) {
         this.capabilities = capabilities
         converting = capabilities.allowConversion
         recent = if (capabilities.allowHistory) history.recent else RecentEmoji()
+        recentSymbols = if (capabilities.allowHistory) symbolHistory.recent else RecentEmoji()
         open(keyboard)
     }
 
@@ -142,6 +146,8 @@ internal class KeyboardIOService(
             }
             if (fallback is Key.Emoji) {
                 commitEmoji(fallback.glyph)
+            } else if (fallback is Key.Symbol) {
+                commitSymbol(fallback.glyph)
             } else if (result == null || fallback == Key.Left || fallback == Key.Right) {
                 sendFallback(fallback, deletion, restore)
             }
@@ -170,6 +176,13 @@ internal class KeyboardIOService(
         if (commitText(glyph, 1) && capabilities.allowHistory) {
             history.record(glyph)
             recent = history.recent
+        }
+    }
+
+    private fun InputConnection.commitSymbol(glyph: String) {
+        if (commitText(glyph, 1) && capabilities.allowHistory) {
+            symbolHistory.record(glyph)
+            recentSymbols = symbolHistory.recent
         }
     }
 
