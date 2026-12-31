@@ -33,6 +33,7 @@ import com.karasu256.kboard.R
 import com.karasu256.kboard.api.IKeyboard
 import com.karasu256.kboard.api.InputFieldPolicy
 import com.karasu256.kboard.data.ConversionDriver
+import com.karasu256.kboard.data.InputCapabilities
 import com.karasu256.kboard.data.KeyboardType
 import com.karasu256.kboard.features.clipboard.ClipboardHistory
 import com.karasu256.kboard.features.ime.DefaultInputFieldPolicy
@@ -59,6 +60,7 @@ class KBoardService(
     private var type by mutableStateOf(KeyboardType.Japanese)
     private val keyboard get() = keyboards.first { it.type == type }
     private var returnType by mutableStateOf<KeyboardType?>(null)
+    private var typeBeforeEmail: KeyboardType? = null
     private var conversionNotice by mutableStateOf<Boolean?>(null)
     private var connected by mutableStateOf(false)
     private var typed by mutableStateOf(false)
@@ -141,7 +143,20 @@ class KBoardService(
     override fun onStartInput(info: EditorInfo, restarting: Boolean) {
         super.onStartInput(info, restarting)
         consumedKeys.clear()
+        if (!restarting) selectKeyboardFor(fieldPolicy.resolve(info))
         if (external) io.start(keyboard, fieldPolicy.resolve(info))
+    }
+
+    private fun selectKeyboardFor(capabilities: InputCapabilities) {
+        typeBeforeEmail?.let {
+            type = it
+            typeBeforeEmail = null
+        }
+        if (capabilities.emailField && type != KeyboardType.UsQwerty) {
+            typeBeforeEmail = type
+            returnType = null
+            type = KeyboardType.UsQwerty
+        }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -282,6 +297,7 @@ class KBoardService(
 
     private fun switchKeyboard(next: KeyboardType) {
         returnType = null
+        typeBeforeEmail = null
         type = next
         if (isInputViewShown || io.started) io.switchTo(keyboard)
     }
