@@ -90,6 +90,9 @@
     <string name="modify_kana">小゛゜</string>
     <string name="convert">変換</string>
     <string name="clipboard">クリップボード</string>
+    <string name="clear_clipboard">クリップボードを消去</string>
+    <string name="clipboard_empty">コピーされた項目がありません</string>
+    <string name="masked_text" translatable="false">••••••••</string>
     <string name="settings">設定</string>
     <string name="microphone">マイク</string>
     <string name="undo">元に戻す</string>

@@ -5,6 +5,7 @@ sealed interface Key {
     data class Roman(val value: String) : Key
     data class Emoji(val glyph: String) : Key
     data class Symbol(val glyph: String) : Key
+    data class Paste(val text: String) : Key
     data object Backspace : Key
     data object DeleteWord : Key
     data object Undo : Key

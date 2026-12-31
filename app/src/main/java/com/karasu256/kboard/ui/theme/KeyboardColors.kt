@@ -27,6 +27,8 @@ internal data class KeyboardColors(
     val popupContent: Color,
     val chip: Color,
     val searchField: Color,
+    val delete: Color,
+    val deleteContent: Color,
 )
 
 internal fun ColorScheme.toKeyboardColors() = KeyboardColors(
@@ -52,6 +54,8 @@ internal fun ColorScheme.toKeyboardColors() = KeyboardColors(
     popupContent = onSurface,
     chip = surfaceContainerHigh,
     searchField = surfaceVariant,
+    delete = errorContainer,
+    deleteContent = onErrorContainer,
 )
 
 internal val LocalKeyboardColors = staticCompositionLocalOf<KeyboardColors> {

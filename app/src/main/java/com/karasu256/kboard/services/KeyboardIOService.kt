@@ -148,6 +148,8 @@ internal class KeyboardIOService(
                 commitEmoji(fallback.glyph)
             } else if (fallback is Key.Symbol) {
                 commitSymbol(fallback.glyph)
+            } else if (fallback is Key.Paste) {
+                commitText(fallback.text, 1)
             } else if (result == null || fallback == Key.Left || fallback == Key.Right) {
                 sendFallback(fallback, deletion, restore)
             }
